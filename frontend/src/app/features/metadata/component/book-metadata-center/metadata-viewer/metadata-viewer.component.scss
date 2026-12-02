@@ -329,6 +329,36 @@
   color: var(--color-text-secondary);
 }
 
+.rating-link {
+  display: flex;
+  align-items: center;
+  gap: 0.3281rem;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: transform 0.2s ease;
+}
+
+.rating-link:hover {
+  transform: translateY(-2px);
+}
+
+.rating-link:hover .rating-favicon {
+  transform: scale(1.2);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 30%));
+}
+
+.rating-favicon {
+  width: 1.0938rem;
+  height: 1.0938rem;
+  object-fit: contain;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.rating-favicon-framed {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-border) 70%, var(--color-text) 30%);
+}
+
 .rating-value {
   font-weight: 600;
   font-size: var(--app-text-sm);

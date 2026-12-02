@@ -178,7 +178,7 @@
                 class="reset-button" />
             </div>
 
-            @if (providerBadges().length > 0) {
+            @if (providerBadges().length > 0 || book?.metadata?.perrypediaId) {
               <div class="gradient-divider"></div>
             }
 
@@ -192,6 +192,17 @@
                   <span class="rating-provider">{{ provider.labelKey | transloco }}</span>
                   <span class="rating-value">{{ getRatingPercent(provider.rating) }}%</span>
                 </span>
+              }
+
+              @if (book?.metadata?.perrypediaId) {
+                <a
+                  class="rating-link"
+                  [href]="'https://www.perrypedia.de/wiki/Quelle:' + (book?.metadata?.perrypediaId ?? '')"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img src="https://www.perrypedia.de/mediawiki/images/Perrypedia_favicon.ico" alt="Perrypedia" class="rating-favicon rating-favicon-framed"/>
+                </a>
               }
             </div>
           </div>

@@ -61,6 +61,7 @@ describe('MetadataSearcherComponent', () => {
       ranobedb: {enabled: false, preferRomaji: false},
       hardcover: {enabled: false, apiKey: ''},
       comicvine: {enabled: false, apiKey: ''},
+      perrypedia: {enabled: false},
       douban: {enabled: false},
       lubimyczytac: {enabled: false},
       audible: {enabled: false, domain: 'com'},
