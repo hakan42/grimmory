@@ -95,6 +95,11 @@ public class MetadataCopyHelper {
         else if (metadata.getComicvineId() != null) consumer.accept(metadata.getComicvineId());
     }
 
+    public void copyPerrypediaId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getPerrypediaId() != null) consumer.accept(metadata.getPerrypediaId());
+    }
+
     public void copyHardcoverId(boolean clear, Consumer<String> consumer) {
         if (clear) consumer.accept(null);
         else if (metadata.getHardcoverId() != null) consumer.accept(metadata.getHardcoverId());
