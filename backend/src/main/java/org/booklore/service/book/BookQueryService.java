@@ -209,6 +209,7 @@ public class BookQueryService {
             m.setAsinLocked(null);
             m.setGoodreadsIdLocked(null);
             m.setComicvineIdLocked(null);
+            m.setPerrypediaIdLocked(null);
             m.setHardcoverIdLocked(null);
             m.setHardcoverBookIdLocked(null);
             m.setDoubanIdLocked(null);
@@ -251,6 +252,7 @@ public class BookQueryService {
             m.setAsin(null);
             m.setGoodreadsId(null);
             m.setComicvineId(null);
+            m.setPerrypediaId(null);
             m.setHardcoverId(null);
             m.setHardcoverBookId(null);
             m.setGoogleId(null);
