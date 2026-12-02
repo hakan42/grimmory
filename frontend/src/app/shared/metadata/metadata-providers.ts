@@ -36,6 +36,11 @@ const providers = [
     hasOptions: true,
   },
   {
+    id: 'Perrypedia',
+    settingsKey: 'perrypedia',
+    labelKey: 'metadata.providers.perrypedia',
+  },
+  {
     id: 'Douban',
     settingsKey: 'douban',
     labelKey: 'metadata.providers.douban',

@@ -226,6 +226,7 @@ export interface BookDetailMetadata extends BookMetadataFields {
   asin?: string;
   goodreadsId?: string;
   comicvineId?: string;
+  perrypediaId?: string;
   hardcoverId?: string;
   hardcoverBookId?: string;
   doubanId?: string;
@@ -262,6 +263,7 @@ export interface BookDetailMetadata extends BookMetadataFields {
   asinLocked?: boolean;
   goodreadsIdLocked?: boolean;
   comicvineIdLocked?: boolean;
+  perrypediaIdLocked?: boolean;
   hardcoverIdLocked?: boolean;
   hardcoverBookIdLocked?: boolean;
   doubanIdLocked?: boolean;
