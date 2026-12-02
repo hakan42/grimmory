@@ -45,6 +45,7 @@ public class BookMetadata {
     private String comicvineId;
     private String comicvineUrl;
     private String goodreadsId;
+    private String perrypediaId;
     private Double goodreadsRating;
     private Integer goodreadsReviewCount;
     private String goodreadsUrl;
@@ -102,6 +103,7 @@ public class BookMetadata {
     private Boolean asinLocked;
     private Boolean goodreadsIdLocked;
     private Boolean comicvineIdLocked;
+    private Boolean perrypediaIdLocked;
     private Boolean hardcoverIdLocked;
     private Boolean hardcoverBookIdLocked;
     private Boolean doubanIdLocked;

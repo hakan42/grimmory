@@ -172,6 +172,7 @@ export interface BookMetadata {
   goodreadsId?: string;
   comicvineId?: string;
   comicvineUrl?: string | null;
+  perrypediaId?: string;
   hardcoverId?: string;
   hardcoverBookId?: string | null;
   doubanId?: string;
@@ -236,6 +237,7 @@ export interface BookMetadata {
   openlibraryIdLocked?: boolean;
   asinLocked?: boolean;
   comicvineIdLocked?: boolean;
+  perrypediaIdLocked?: boolean;
   goodreadsIdLocked?: boolean;
   hardcoverIdLocked?: boolean;
   hardcoverBookIdLocked?: boolean;
