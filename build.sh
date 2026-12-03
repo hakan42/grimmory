@@ -6,17 +6,17 @@
 # (push gate, --force override), simplified for this repo's needs: no
 # base-image-rewrite logic, since this isn't Jenkins's own image.
 #
-# Always pushes the floating "perrypedia-metadata" tag, plus a
-# "<version>-perrypedia-metadata" version-pinned tag - the tag
-# docker-compose.template in the sibling grimmory deploy repo actually pins -
-# matching this fork's established two-tag convention (see
-# TASK-metadata-perrypedia.md). The version is normally auto-detected (the
-# latest vX.Y.Z tag on grimmory-tools/grimmory, per
-# TASK-perrypedia-next-release-update.md step 1) rather than passed in - this
-# is what -wip is expected to be rebased onto, not necessarily what upstream's
-# unreleased develop HEAD is at. Pass an explicit version as an argument to
-# override (e.g. for a manual/local run against a branch not yet rebased onto
-# the latest tag).
+# Tags depend on what the checked-out branch is based on. A branch that
+# contains the latest upstream release tag (e.g. the wip-3.5.1 release line)
+# gets the floating "perrypedia-metadata" tag plus a version-pinned
+# "<version>-perrypedia-metadata" tag - the one the deploy repo pins. A branch
+# that does not contain it (e.g. wip-develop, based on upstream's unreleased
+# develop) gets "develop-perrypedia-metadata" plus a commit-pinned
+# "develop-<short-sha>-perrypedia-metadata" tag instead, and must never
+# overwrite the release tags: a release tag has to mean released code. The
+# release version is auto-detected (the latest vX.Y.Z tag upstream) rather
+# than passed in; pass an explicit version as an argument to override it, in
+# which case the branch is treated as a release line.
 
 FORCE=false
 if [ "$1" = "--force" ]
@@ -45,8 +45,29 @@ docker buildx build \
        --load \
        ${HERE}
 
-TAGS="perrypedia-metadata"
-[ -n "${UPSTREAM_VERSION}" ] && TAGS="${TAGS} ${UPSTREAM_VERSION}-perrypedia-metadata"
+RELEASE_LINE=false
+if [ -n "${1:-}" ]
+then
+    RELEASE_LINE=true
+elif [ -n "${UPSTREAM_VERSION}" ]
+then
+    # The sha the release tag points at (peeled when the tag is annotated).
+    RELEASE_SHA=$(git ls-remote --tags https://github.com/grimmory-tools/grimmory.git \
+        "refs/tags/${UPSTREAM_VERSION}" "refs/tags/${UPSTREAM_VERSION}^{}" \
+        | tail -1 | cut -f1)
+    if [ -n "${RELEASE_SHA}" ] && git -C "${HERE}" merge-base --is-ancestor "${RELEASE_SHA}" HEAD 2>/dev/null
+    then
+        RELEASE_LINE=true
+    fi
+fi
+
+if [ "${RELEASE_LINE}" = "true" ]
+then
+    TAGS="perrypedia-metadata"
+    [ -n "${UPSTREAM_VERSION}" ] && TAGS="${TAGS} ${UPSTREAM_VERSION}-perrypedia-metadata"
+else
+    TAGS="develop-perrypedia-metadata develop-$(git -C "${HERE}" rev-parse --short HEAD)-perrypedia-metadata"
+fi
 
 for tag in ${TAGS}
 do
