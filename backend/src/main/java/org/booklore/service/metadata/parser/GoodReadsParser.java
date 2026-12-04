@@ -47,6 +47,9 @@ public class GoodReadsParser implements BookParser, DetailedMetadataProvider {
     private static final String EXTERNAL_URL_TEMPLATE = "https://www.goodreads.com/book/show/{id}";
     private static final String GRAPHQL_ENDPOINT = "https://kxbwmqov6jgg3daaamb744ycu4.appsync-api.us-east-1.amazonaws.com/graphql";
     private static final String API_KEY = "da2-d2fyuybwsbf3poyquvbp2mbiwu";
+    // The AppSync WAF rejects the JDK HttpClient's default User-Agent with a 403 WAFForbiddenException.
+    private static final String USER_AGENT =
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
     private static final String GRAPHQL_QUERY = """
             query getBookPageData($legacyBookId: Int!) {
                 getBookByLegacyId(legacyId: $legacyBookId) {
@@ -245,6 +248,7 @@ public class GoodReadsParser implements BookParser, DetailedMetadataProvider {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(GRAPHQL_ENDPOINT))
                     .header("x-api-key", API_KEY)
+                    .header("User-Agent", USER_AGENT)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                     .build();
