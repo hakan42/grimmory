@@ -50,7 +50,7 @@ import {Dialog} from '@openng/optimus-ui/dialog';
 import {Checkbox} from '@openng/optimus-ui/checkbox';
 import DOMPurify from 'dompurify';
 import {MetadataCatalogService} from '../../../../../shared/metadata/metadata-catalog.service';
-import {METADATA_PROVIDER_SCORE_FIELDS} from '../../../../../shared/metadata/metadata-fields';
+import {METADATA_PROVIDER_FIELDS, METADATA_PROVIDER_SCORE_FIELDS} from '../../../../../shared/metadata/metadata-fields';
 import type {MetadataProviderId} from '../../../../../shared/metadata/metadata-providers';
 
 interface ProviderBadge {
@@ -58,7 +58,12 @@ interface ProviderBadge {
   labelKey: string;
   rating: number | null;
   tooltip: string | undefined;
+  url: string | null;
 }
+
+const PROVIDER_BOOK_URLS: Partial<Record<MetadataProviderId, (id: string) => string>> = {
+  GoodReads: id => `https://www.goodreads.com/book/show/${encodeURIComponent(id)}`,
+};
 
 const PAGE_COUNT_RANGES = [
   {min: 0, max: 50},
@@ -133,14 +138,18 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
         return (field ? metadata[field.name] : null) ?? null;
       };
       const rating = score('rating');
+      const idField = METADATA_PROVIDER_FIELDS.find(candidate => candidate.provider === provider.id && candidate.providerRole === 'id');
+      const providerId = idField ? metadata[idField.name] : null;
+      const urlBuilder = PROVIDER_BOOK_URLS[provider.id];
 
       return {
         id: provider.id,
         labelKey: provider.labelKey,
         rating,
         tooltip: this.ratingTooltip(rating, score('reviewCount')),
+        url: urlBuilder && typeof providerId === 'string' && providerId ? urlBuilder(providerId) : null,
       };
-    }).filter(provider => provider.rating !== null);
+    }).filter(provider => provider.rating !== null || provider.url !== null);
   });
 
   private ratingTooltip(rating: number | null, reviewCount: number | null): string | undefined {
