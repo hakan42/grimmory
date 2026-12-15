@@ -10,18 +10,21 @@ const providers = [
     labelKey: 'metadata.providers.amazon',
     hasOptions: true,
     supportsReviews: true,
+    iconClass: 'pi-amazon',
   },
   {
     id: 'GoodReads',
     settingsKey: 'goodReads',
     labelKey: 'metadata.providers.goodReads',
     supportsReviews: true,
+    iconPath: 'provider-icons/goodreads.svg',
   },
   {
     id: 'Google',
     settingsKey: 'google',
     labelKey: 'metadata.providers.google',
     hasOptions: true,
+    iconPath: 'provider-icons/google.svg',
   },
   {
     id: 'Hardcover',
@@ -62,6 +65,7 @@ const providers = [
     settingsKey: 'audible',
     labelKey: 'metadata.providers.audible',
     hasOptions: true,
+    iconPath: 'provider-icons/audible.svg',
   },
   {
     id: 'AppleBooks',
@@ -79,6 +83,10 @@ export interface MetadataProviderDescriptor {
   readonly labelKey: string;
   readonly hasOptions?: boolean;
   readonly supportsReviews?: boolean;
+  /** Bundled monochrome SVG under public/, rendered as a CSS mask. Preferred over iconClass. */
+  readonly iconPath?: string;
+  /** PrimeIcons class, for providers without a bundled SVG. Providers with neither show a generic book glyph. */
+  readonly iconClass?: string;
 }
 
 export const METADATA_PROVIDER_LIST: readonly MetadataProviderDescriptor[] = providers;

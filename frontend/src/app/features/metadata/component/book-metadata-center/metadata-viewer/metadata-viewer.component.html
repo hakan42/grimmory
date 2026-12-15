@@ -166,6 +166,13 @@
                     [pTooltip]="provider.tooltip"
                     tooltipPosition="top"
                   >
+                    <span class="rating-icon" aria-hidden="true">
+                      @if (provider.iconPath) {
+                        <span class="rating-icon-mask" [style.--rating-icon]="'url(' + provider.iconPath + ')'"></span>
+                      } @else {
+                        <i [class]="'pi ' + provider.iconClass"></i>
+                      }
+                    </span>
                     <span class="rating-provider">{{ provider.labelKey | transloco }}</span>
                     @if (provider.rating !== null) {
                       <span class="rating-value">{{ getRatingPercent(provider.rating) }}%</span>
@@ -178,6 +185,13 @@
                     [pTooltip]="provider.tooltip"
                     tooltipPosition="top"
                   >
+                    <span class="rating-icon" aria-hidden="true">
+                      @if (provider.iconPath) {
+                        <span class="rating-icon-mask" [style.--rating-icon]="'url(' + provider.iconPath + ')'"></span>
+                      } @else {
+                        <i [class]="'pi ' + provider.iconClass"></i>
+                      }
+                    </span>
                     <span class="rating-provider">{{ provider.labelKey | transloco }}</span>
                     <span class="rating-value">{{ getRatingPercent(provider.rating) }}%</span>
                   </span>
