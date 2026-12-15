@@ -48,6 +48,9 @@ server sends.
   rendered-template test in the viewer spec, because that spec renders nothing anywhere (components
   are built with `runInInjectionContext`). The force push marked the review threads outdated and the
   GitHub Actions runs are waiting for a maintainer's approval again.
+  CodeRabbit's follow-up finding on the rework (2026-12-15) is addressed in `fac4dd4b0`, a normal
+  commit on top, no force push: a Google `a&x=1` encoding test and a `ParserUtilsTest` for the shared
+  ID trimming. The other parsers' repeated null/blank/padded cases were skipped on purpose.
 - Step two done 2026-12-14: Perrypedia fork branch `wip-develop-badge-links` (worktree
   `../grimmory-upstream-fork-badge-links`) = `feat/provider-badge-links` + the fork commits of
   `wip-develop` minus its Goodreads-only badge commit. Old `wip-develop` is untouched. The
