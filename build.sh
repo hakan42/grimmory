@@ -7,11 +7,11 @@
 # base-image-rewrite logic, since this isn't Jenkins's own image.
 #
 # Tags depend on what the checked-out branch is based on. A branch that
-# contains the latest upstream release tag (e.g. the wip-3.5.1 release line)
-# gets the floating "perrypedia-metadata" tag plus a version-pinned
+# forked from upstream develop at or before the latest upstream release tag
+# (e.g. the wip-3.5.1 release line) gets the floating "perrypedia-metadata" tag plus a version-pinned
 # "<version>-perrypedia-metadata" tag - the one the deploy repo pins. A branch
-# that does not contain it (e.g. wip-develop, based on upstream's unreleased
-# develop) gets "develop-perrypedia-metadata" plus a commit-pinned
+# forked from develop after that tag (e.g. wip-develop, based on upstream's
+# unreleased develop, even though it contains the tag) gets "develop-perrypedia-metadata" plus a commit-pinned
 # "develop-<short-sha>-perrypedia-metadata" tag instead, and must never
 # overwrite the release tags: a release tag has to mean released code. The
 # release version is auto-detected (the latest vX.Y.Z tag upstream) rather
@@ -55,9 +55,21 @@ then
     RELEASE_SHA=$(git ls-remote --tags https://github.com/grimmory-tools/grimmory.git \
         "refs/tags/${UPSTREAM_VERSION}" "refs/tags/${UPSTREAM_VERSION}^{}" \
         | tail -1 | cut -f1)
-    if [ -n "${RELEASE_SHA}" ] && git -C "${HERE}" merge-base --is-ancestor "${RELEASE_SHA}" HEAD 2>/dev/null
+    # Containing the release tag is not enough: once a release is an ancestor
+    # of upstream's develop, a develop-based branch contains it too. A release
+    # line is a branch that forked from develop at or before the release tag, so
+    # the point where it left upstream develop must not be newer than the tag.
+    # If upstream develop cannot be fetched the branch is treated as a develop
+    # build, which never touches the release tags.
+    if [ -n "${RELEASE_SHA}" ] \
+        && git -C "${HERE}" merge-base --is-ancestor "${RELEASE_SHA}" HEAD 2>/dev/null \
+        && git -C "${HERE}" fetch --quiet https://github.com/grimmory-tools/grimmory.git develop 2>/dev/null
     then
-        RELEASE_LINE=true
+        FORK_POINT=$(git -C "${HERE}" merge-base HEAD FETCH_HEAD 2>/dev/null || true)
+        if [ -n "${FORK_POINT}" ] && git -C "${HERE}" merge-base --is-ancestor "${FORK_POINT}" "${RELEASE_SHA}" 2>/dev/null
+        then
+            RELEASE_LINE=true
+        fi
     fi
 fi
 
