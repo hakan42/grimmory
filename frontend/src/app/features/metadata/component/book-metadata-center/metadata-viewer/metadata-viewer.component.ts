@@ -60,6 +60,8 @@ interface ProviderBadge {
   rating: number | null;
   tooltip: string | undefined;
   url: string | null;
+  iconPath: string | null;
+  iconClass: string;
 }
 
 const PAGE_COUNT_RANGES = [
@@ -143,6 +145,8 @@ export class MetadataViewerComponent implements OnInit, AfterViewChecked {
         rating,
         tooltip: this.ratingTooltip(rating, score('reviewCount')),
         url,
+        iconPath: provider.iconPath ?? null,
+        iconClass: provider.iconClass ?? 'pi-book',
       };
     }).filter(provider => provider.rating !== null || provider.url !== null);
   });

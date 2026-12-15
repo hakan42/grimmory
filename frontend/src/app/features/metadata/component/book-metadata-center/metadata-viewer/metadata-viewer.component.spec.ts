@@ -424,6 +424,18 @@ describe('MetadataViewerComponent', () => {
     ]);
   });
 
+  it('gives each provider badge a bundled SVG, a PrimeIcons glyph or the generic book glyph', () => {
+    const component = createComponent();
+    component.book = createBook({}, {goodreadsRating: 4.2, amazonRating: 4.5, hardcoverRating: 3});
+
+    const icons = component.providerBadges().map(({id, iconPath, iconClass}) => ({id, iconPath, iconClass}));
+    expect(icons).toEqual([
+      {id: 'Amazon', iconPath: null, iconClass: 'pi-amazon'},
+      {id: 'GoodReads', iconPath: 'provider-icons/goodreads.svg', iconClass: 'pi-book'},
+      {id: 'Hardcover', iconPath: null, iconClass: 'pi-book'},
+    ]);
+  });
+
   it('navigates and formats helper branches for read states, file metadata, and location helpers', () => {
     const component = createComponent();
     const viewer = component as unknown as {
