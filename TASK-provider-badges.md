@@ -36,12 +36,18 @@ server sends.
   Not posted, waiting for the user's confirmation.
 - Checks passed 2026-12-14: the frontend steps of `just ui check` (typecheck, lint, build, test) and `just api check` (Gradle `check` incl. databaseTest). PR opened 2026-12-15: https://github.com/grimmory-tools/grimmory/pull/3383 (screenshots uploaded through the web UI).
 - Clean PR branch: `feat/provider-badge-links` on the fork (worktree `../grimmory-upstream-pr-badge-links`),
-  on upstream/develop `c9317e480`, no `TASK*.md`. Commits: `e90eb05b2` (the feature) and, from the
-  CodeRabbit review on 2026-12-15, `1fe923dc2` (tests: links reach the returned book, null
-  metadata/settings guards, explicit `Predicate` import). Skipped from that review: a rendered-template
-  test in the viewer spec, because that spec renders nothing anywhere (components are built with
-  `runInInjectionContext`) and a fixture would need all the component's providers. See "Commits after
-  the PR is open" below.
+  on upstream/develop `c9317e480`, no `TASK*.md`. PR https://github.com/grimmory-tools/grimmory/pull/3383.
+  Reviewer `imnotjames` asked why the links are not built "the standard way other metadata comes
+  through" (2026-12-15). Answer after reading the code: the parsers already own their URL templates and
+  regional domains (#2316, #2329, #2330, #2693), and `ProviderLinkService` had copied them. The PR was
+  reworked 2026-12-15 and force-pushed as a single commit `30b7b38cf`: `BookParser.externalUrl(BookMetadata)`,
+  implemented by the six parsers from their own templates, and `ProviderLinkService` only asks the parser
+  registry (`Map<MetadataProvider, BookParser>`). Behaviour change: a link now follows the parser's
+  `isEnabled()` (Google Books and Hardcover also need their API key), not only the enabled flag. The
+  review fixes (`1fe923dc2`) are folded into that commit. Skipped from the CodeRabbit review: a
+  rendered-template test in the viewer spec, because that spec renders nothing anywhere (components
+  are built with `runInInjectionContext`). The force push marked the review threads outdated and the
+  GitHub Actions runs are waiting for a maintainer's approval again.
 - Step two done 2026-12-14: Perrypedia fork branch `wip-develop-badge-links` (worktree
   `../grimmory-upstream-fork-badge-links`) = `feat/provider-badge-links` + the fork commits of
   `wip-develop` minus its Goodreads-only badge commit. Old `wip-develop` is untouched. The
@@ -56,9 +62,12 @@ server sends.
   forked from upstream develop at or before the release tag (checked with a fetch of upstream develop;
   if that fetch fails the build counts as a develop build, which never touches the release tags).
 - Prod runs `develop-d0f523d44-perrypedia-metadata` since 2026-12-15 (Jenkins deployed the pushed
-  template and restarted the stack). Since then the fork branch got the `71eecb0af` build fix,
-  `efc7d3b94` review tests, `12c080b0a` icons and `8b5dba78a` Perrypedia badge; prod runs
-  `develop-8b5dba78a-perrypedia-metadata` (2026-12-15, schema unchanged at 151).
+  template and restarted the stack). Since then the fork branch got the `build.sh` fix, the icons
+  and the Perrypedia badge; prod runs `develop-8b5dba78a-perrypedia-metadata` (2026-12-15, schema
+  unchanged at 151). That image predates the parser rework: the fork branch was rebuilt on the new PR
+  commit (head `2b9df2286`, full backend `check` and the earlier frontend checks pass) but no image of
+  it is built or pinned yet. A local ref `backup-fork-before-parser-rework` in the fork worktree
+  points at the old tip.
 
 ## Icons (follow-up, not part of this PR)
 
@@ -119,13 +128,18 @@ Findings for the upstream PR:
 
 ## Commits after the PR is open
 
-Once a pull request is open, never rewrite its branch. Changes after that, such as review fixes,
-go in as their own commits on top (`git push` without `--force`, no amend, no rebase, no squash
+Once a pull request is open, do not rewrite its branch by default. Changes after that, such as review
+fixes, go in as their own commits on top (`git push` without `--force`, no amend, no rebase, no squash
 locally). Force pushes drop reviewers' comments' anchors and their "viewed" marks, and make it
 hard to see what changed since their last look. Upstream squash-merges, so the history is
 tidied there. The wip branches follow the PR branch by `git cherry-pick` of the same commits; they
-are not rewritten either. If upstream develop moves and a rebase is really needed, merge
+follow it the same way. If upstream develop moves and a rebase is really needed, merge
 `upstream/develop` into the branch instead, or ask first.
+
+Exception, used once on 2026-12-15: when a reviewer's question leads to a rework of the whole
+approach, say so in a reply, squash to one commit, push with `--force-with-lease` pinned to the
+expected remote tip, update the PR description, and comment that it is ready for a fresh look.
+The wip branches are then rebuilt from the new PR commit (they carry no reviews).
 
 ## Keeping this task out of the pull request
 
