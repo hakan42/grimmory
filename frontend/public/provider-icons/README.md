@@ -12,3 +12,4 @@ owners. Providers without a file here use a PrimeIcons glyph (`iconClass`) or th
 | `audible.svg` | Audible |
 | `goodreads.svg` | GoodReads |
 | `google.svg` | Google Books (the Google "G"; Simple Icons has no Google Books glyph) |
+| `perrypedia.png` | Perrypedia: the site's own favicon (48x48 frame of `Perrypedia_favicon.ico`), fetched once at development time and bundled so the page never requests it from perrypedia.de. A raster image, so it is shown as an `<img>` and not as a mask. |
