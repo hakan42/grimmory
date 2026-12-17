@@ -129,6 +129,19 @@ Findings for the upstream PR:
 - The image used for the visual check was built locally as `fork-icons-test` (not pushed, not in
   the registry); `grimmory-dev` currently runs it. Prod is untouched.
 
+## Review round 2026-12-17 and fork rebase
+
+alexhb1 asked to drop the provider-enabled check and to resolve the Amazon domain only after the ASIN
+check; both done as commit `ab3094fa9` on top of the PR (normal push, PR description updated).
+imnotjames asked whether the Amazon link goes wrong when the domain changes after applying metadata;
+answered that the link follows the configured domain and stays on the stored ID, as alexhb1 preferred
+(no new per-provider URL field). A later CodeRabbit finding (link generation sharing the failure
+boundary of the book read) was answered with a justification, not changed.
+
+The Perrypedia fork branch was rebased onto upstream develop `9e3c88b33` (no conflicts; backup ref
+`backup-fork-before-rebase-0911` in the fork worktree). Backend `check` and the frontend checks pass;
+prod runs `develop-3c256e48c-perrypedia-metadata`.
+
 ## Commits after the PR is open
 
 Once a pull request is open, do not rewrite its branch by default. Changes after that, such as review
