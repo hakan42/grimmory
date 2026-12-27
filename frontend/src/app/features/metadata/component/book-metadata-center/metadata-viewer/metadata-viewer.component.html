@@ -128,7 +128,7 @@
             }
           </div>
 
-          @if (providerBadges().length > 0 || book?.metadata?.perrypediaId) {
+          @if (providerBadges().length > 0) {
             <div class="external-ratings">
               @for (provider of providerBadges(); track provider.id) {
                 @let tooltip = provider.rating === null
@@ -151,17 +151,6 @@
                   @if (provider.url) {
                     <i class="pi pi-external-link rating-external" aria-hidden="true"></i>
                   }
-                </a>
-              }
-
-              @if (book?.metadata?.perrypediaId) {
-                <a
-                  class="rating-link"
-                  [href]="'https://www.perrypedia.de/wiki/Quelle:' + (book?.metadata?.perrypediaId ?? '')"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img src="https://www.perrypedia.de/mediawiki/images/Perrypedia_favicon.ico" alt="Perrypedia" class="rating-favicon rating-favicon-framed"/>
                 </a>
               }
             </div>

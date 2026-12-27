@@ -145,6 +145,17 @@ public class PerrypediaParser implements BookParser, DetailedMetadataProvider {
     }
 
     @Override
+    public Optional<String> externalUrl(BookMetadata stored) {
+        return Optional.ofNullable(stored.getPerrypediaId())
+                .filter(id -> !id.isBlank())
+                .map(this::buildExternalUrl);
+    }
+
+    private String buildExternalUrl(String perrypediaId) {
+        return WIKI_PAGE_URL + "Quelle:" + UriUtils.encodePathSegment(perrypediaId, StandardCharsets.UTF_8);
+    }
+
+    @Override
     public List<BookMetadata> fetchMetadata(Book book, FetchMetadataRequest fetchMetadataRequest) {
         BookMetadata metadata = fetchTopMetadata(book, fetchMetadataRequest);
         return metadata != null ? List.of(metadata) : Collections.emptyList();
@@ -355,7 +366,7 @@ public class PerrypediaParser implements BookParser, DetailedMetadataProvider {
         return BookMetadata.builder()
                 .provider(MetadataProvider.Perrypedia)
                 .perrypediaId(perrypediaId)
-                .externalUrl(perrypediaId != null ? PERRYPEDIA_BASE_URL + "/wiki/Quelle:" + perrypediaId : null)
+                .externalUrl(perrypediaId != null ? buildExternalUrl(perrypediaId) : null)
                 .title(title)
                 .subtitle(fields.get("Untertitel"))
                 .authors(parseAuthors(fields.get("Autor")))

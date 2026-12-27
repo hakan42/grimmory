@@ -166,6 +166,18 @@ class PerrypediaParserTest {
     }
 
     @Test
+    void externalUrl_linksTheStoredId() {
+        setUp();
+
+        assertThat(parser.externalUrl(BookMetadata.builder().perrypediaId("PR3389").build()))
+                .contains("https://www.perrypedia.de/wiki/Quelle:PR3389");
+        assertThat(parser.externalUrl(BookMetadata.builder().perrypediaId("A259 1").build()))
+                .contains("https://www.perrypedia.de/wiki/Quelle:A259%201");
+        assertThat(parser.externalUrl(BookMetadata.builder().perrypediaId(" ").build())).isEmpty();
+        assertThat(parser.externalUrl(BookMetadata.builder().build())).isEmpty();
+    }
+
+    @Test
     void fetchTopMetadata_EmptySearchTerm_ReturnsNull() {
         setUp();
 
