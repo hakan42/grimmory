@@ -98,7 +98,7 @@ for it following the `parserMap` pattern above.
 `build.sh` builds this fork's Docker image and pushes it to the private
 local registry only, never to a public one such as GHCR. The fork
 carries database migrations that upstream never accepted (e.g.
-`V151__Add_perrypedia_id_column.sql`). Upstream will eventually ship
+`V152__Add_perrypedia_id_column.sql`). Upstream will eventually ship
 its own migrations with the same version numbers. A public image would
 invite other people to run the fork, and their database's Flyway
 history would then conflict with any later upstream image, which could
