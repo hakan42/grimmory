@@ -209,6 +209,7 @@ public class BookQueryService {
             m.setAsinLocked(null);
             m.setGoodreadsIdLocked(null);
             m.setComicvineIdLocked(null);
+            m.setPerrypediaIdLocked(null);
             m.setHardcoverIdLocked(null);
             m.setHardcoverBookIdLocked(null);
             m.setDoubanIdLocked(null);
@@ -251,6 +252,7 @@ public class BookQueryService {
             m.setAsin(null);
             m.setGoodreadsId(null);
             m.setComicvineId(null);
+            m.setPerrypediaId(null);
             m.setHardcoverId(null);
             m.setHardcoverBookId(null);
             m.setGoogleId(null);
@@ -270,15 +272,6 @@ public class BookQueryService {
                 m.getAudiobookMetadata().setChapters(null);
             }
             m.setBookReviews(null);
-
-            // Strip unused ratings
-            m.setDoubanRating(null);
-            m.setDoubanReviewCount(null);
-            m.setAudibleRating(null);
-            m.setAudibleReviewCount(null);
-            m.setLubimyczytacRating(null);
-            m.setApplebooksRating(null);
-            m.setApplebooksReviewCount(null);
 
             // Strip empty metadata collections
             if (m.getMoods() != null && m.getMoods().isEmpty()) m.setMoods(null);

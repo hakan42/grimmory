@@ -1,4 +1,4 @@
-@layer theme, base, optimus, components, utilities;
+@layer cdk-resets, theme, base, optimus, components, utilities;
 
 @import "tailwindcss";
 @import "@openng/optimus-ui-tailwindcss";
@@ -79,7 +79,7 @@
   initial-value: 0px;
 }
 
-@keyframes scroll-fade-x {
+@keyframes scroll-fade {
   0% {
     --scroll-fade-start: 0px;
     --scroll-fade-end: 2rem;
@@ -103,8 +103,48 @@
     #000 calc(100% - var(--scroll-fade-end)),
     transparent 100%
   );
-  animation: scroll-fade-x linear;
+  animation: scroll-fade linear;
   animation-timeline: scroll(self inline);
+}
+
+@utility scroll-fade-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--scroll-fade-start),
+    #000 calc(100% - var(--scroll-fade-end)),
+    transparent 100%
+  );
+  animation: scroll-fade linear;
+  animation-timeline: scroll(self block);
+}
+
+@keyframes expandable-overflowing {
+  from,
+  to {
+    visibility: visible;
+    position: static;
+  }
+}
+
+@utility expandable {
+  position: relative;
+  timeline-scope: --expandable;
+}
+
+@utility expandable-content {
+  scroll-timeline: --expandable;
+}
+
+@utility expandable-toggle {
+  @supports (timeline-scope: none) {
+    &[aria-expanded="false"] {
+      visibility: hidden;
+      position: absolute;
+      animation: expandable-overflowing both;
+      animation-timeline: --expandable;
+    }
+  }
 }
 
 @font-face {

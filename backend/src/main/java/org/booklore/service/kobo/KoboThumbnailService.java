@@ -1,5 +1,7 @@
 package org.booklore.service.kobo;
 
+import org.booklore.model.dto.BookLoreUser;
+import org.booklore.model.entity.BookEntity;
 import org.booklore.service.book.BookService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,15 +14,21 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class KoboThumbnailService {
-
+    private final KoboBookService koboBookService;
     private final BookService bookService;
 
-    public ResponseEntity<Resource> getThumbnail(String coverHash) {
-        return getThumbnailInternal(coverHash);
-    }
+    public ResponseEntity<Resource> getThumbnail(BookLoreUser user, String coverHash) {
 
-    private ResponseEntity<Resource> getThumbnailInternal(String coverHash) {
-        Resource image = bookService.getBookCover(coverHash);
+        BookEntity book = koboBookService.getBookByCoverHash(user, coverHash)
+                .orElse(null);
+
+        if (book == null) {
+            log.warn("Book not found for coverHash={}", coverHash);
+            return ResponseEntity.notFound().build();
+        }
+
+        Resource image = bookService.getBookCoverIfPresent(book.getId()).orElse(null);
+
         if (!isValidImage(image)) {
             log.warn("Thumbnail not found for bookId={}", coverHash);
             return ResponseEntity.notFound().build();

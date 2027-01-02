@@ -8,6 +8,7 @@ import {getTranslocoModule} from '../../../core/testing/transloco-testing';
 import {type BrowseSelection, type BrowseSelectionState} from '../../../shared/browse/selection';
 import {AppSettingsService} from '../../../shared/service/app-settings.service';
 import {UserService} from '../../settings/user-management/user.service';
+import type {SidebarSettings} from '../../../shared/layout/layout-sidebar/sidebar-layout';
 import {type BookSummary} from '../data/book-response.models';
 import {ShelfQueryService} from '../../shelf/data/shelf-query.service';
 import {BookDialogHelperService} from '../service/book-dialog-helper.service';
@@ -33,8 +34,8 @@ function book(id: number, libraryId = 1): BookSummary {
   return {id, libraryId, libraryName: `Library ${libraryId}`};
 }
 
-function user(permissions: Record<string, boolean>, id = 1) {
-  return {id, permissions};
+function user(permissions: Record<string, boolean>, id = 1, userSettings: SidebarSettings = {}) {
+  return {id, permissions, userSettings};
 }
 
 describe('BookBrowseBulkBarComponent', () => {
@@ -136,18 +137,33 @@ describe('BookBrowseBulkBarComponent', () => {
     expect(bar['bulkPermissions']().canOrganizeFiles).toBe(false);
   });
 
-  it('offers only the current user shelves for bulk assignment', async () => {
-    currentUser.set(user({}, 7));
+  it('offers only the current user shelves for bulk assignment, ordered by sidebar layout', async () => {
+    currentUser.set(user({}, 7, {sidebarLayout: {shelf: {order: ['shelf:8', 'shelf:5'], hidden: []}}}));
     shelves = [
       {id: 5, userId: 7, name: 'Mine'},
+      {id: 8, userId: 7, name: 'Second'},
       {id: 6, userId: 9, name: 'Shared by someone else'},
     ];
     const bar = mount([book(1)], [1]);
     await flushQueryAsync();
 
-    expect(bar['bulkShelves']().map(shelf => shelf.id)).toEqual([5]);
+    expect(bar['bulkShelves']().map(shelf => shelf.id)).toEqual([8, 5]);
 
     currentUser.set(user({}, 9));
     expect(bar['bulkShelves']().map(shelf => shelf.id)).toEqual([6]);
+  });
+
+  it('ticks a shelf holding every selected book and half-ticks one it cannot be sure of', async () => {
+    currentUser.set(user({}));
+    shelves = [{id: 5, userId: 1, name: 'Both'}, {id: 6, userId: 1, name: 'One'}, {id: 7, userId: 1, name: 'None'}];
+    const [both, one] = [5, 6].map(id => ({id, name: '', userId: 1, publicShelf: false}));
+    const bar = mount([{...book(1), shelves: [both, one]}, {...book(2), shelves: [both]}], [1, 2]);
+    await flushQueryAsync();
+    const states = () => bar['bulkShelves']().map(({checked, mixed}) => checked ? 'on' : mixed ? 'mixed' : 'off');
+
+    expect(states()).toEqual(['on', 'mixed', 'off']);
+
+    fixture.componentRef.setInput('books', [{...book(1), shelves: [both]}]);
+    expect(states()).toEqual(['mixed', 'mixed', 'mixed']);
   });
 });

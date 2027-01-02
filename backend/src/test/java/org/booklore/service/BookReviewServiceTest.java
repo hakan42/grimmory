@@ -1,6 +1,5 @@
 package org.booklore.service;
 
-import org.booklore.config.security.service.AuthenticationService;
 import org.booklore.exception.APIException;
 import org.booklore.mapper.BookReviewMapper;
 import org.booklore.model.dto.BookLoreUser;
@@ -15,12 +14,13 @@ import org.booklore.model.enums.MetadataProvider;
 import org.booklore.repository.BookRepository;
 import org.booklore.repository.BookReviewRepository;
 import org.booklore.service.appsettings.AppSettingService;
+import org.booklore.service.book.BookAccessService;
 import org.booklore.service.book.BookReviewService;
 import org.booklore.service.metadata.BookReviewUpdateService;
 import org.booklore.service.metadata.MetadataRefreshService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -32,7 +32,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class BookReviewServiceTest {
-
+    @Mock
+    private BookAccessService bookAccessService;
     @Mock
     private BookReviewRepository bookReviewRepository;
     @Mock
@@ -45,23 +46,8 @@ class BookReviewServiceTest {
     private AppSettingService appSettingService;
     @Mock
     private MetadataRefreshService metadataRefreshService;
-    @Mock
-    private AuthenticationService authenticationService;
-
+    @InjectMocks
     private BookReviewService service;
-
-    @BeforeEach
-    void setUp() {
-        service = new BookReviewService(
-            bookReviewRepository,
-            mapper,
-            bookReviewUpdateService,
-            bookRepository,
-            appSettingService,
-            metadataRefreshService,
-            authenticationService
-        );
-    }
 
     private BookReview createBookReview(MetadataProvider provider) {
         return BookReview.builder()
@@ -76,6 +62,7 @@ class BookReviewServiceTest {
 
     private BookReviewEntity createBookReviewEntity(MetadataProvider provider) {
         return BookReviewEntity.builder()
+            .bookMetadata(BookMetadataEntity.builder().bookId(2L).build())
             .metadataProvider(provider)
             .reviewerName("Test Reviewer")
             .title("Great Book")
@@ -116,131 +103,27 @@ class BookReviewServiceTest {
     @Test
     void getByBookId_returnsExistingReviews_whenReviewsExist() {
         Long bookId = 1L;
-        BookEntity bookEntity = new BookEntity();
         BookReviewEntity entity = createBookReviewEntity(MetadataProvider.Amazon);
         BookReview dto = createBookReview(MetadataProvider.Amazon);
-        AppSettings appSettings = new AppSettings();
-        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(true));
 
-        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
+        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(new BookEntity()));
         when(bookReviewRepository.findByBookMetadataBookId(bookId))
             .thenReturn(Collections.singletonList(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        when(appSettingService.getAppSettings()).thenReturn(appSettings);
 
-        List<BookReview> result = service.getByBookId(bookId);
-
-        assertEquals(1, result.size());
-        assertEquals(dto, result.getFirst());
-        verify(metadataRefreshService, never()).fetchMetadataForBook(anyList(), any(BookEntity.class));
+        assertEquals(List.of(dto), service.getByBookId(bookId));
     }
 
     @Test
-    void getByBookId_returnsEmptyList_whenDownloadDisabled() {
+    void getByBookId_returnsEmptyListWithoutDownloading_whenNoReviewsExist() {
         Long bookId = 1L;
-        BookEntity bookEntity = new BookEntity();
-        AppSettings appSettings = new AppSettings();
-        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(false));
 
-        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
-        when(bookReviewRepository.findByBookMetadataBookId(bookId))
-            .thenReturn(Collections.emptyList());
-        when(appSettingService.getAppSettings()).thenReturn(appSettings);
+        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(new BookEntity()));
+        when(bookReviewRepository.findByBookMetadataBookId(bookId)).thenReturn(Collections.emptyList());
 
-        List<BookReview> result = service.getByBookId(bookId);
-
-        assertTrue(result.isEmpty());
-        verify(metadataRefreshService, never()).fetchMetadataForBook(anyList(), any(BookEntity.class));
-    }
-
-    @Test
-    void getByBookId_returnsEmptyList_whenUserLacksPermissions() {
-        Long bookId = 1L;
-        BookEntity bookEntity = new BookEntity();
-        AppSettings appSettings = new AppSettings();
-        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(true, MetadataProvider.Amazon));
-        BookLoreUser user = createUser(false, false);
-
-        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
-        when(bookReviewRepository.findByBookMetadataBookId(bookId))
-            .thenReturn(Collections.emptyList());
-        when(appSettingService.getAppSettings()).thenReturn(appSettings);
-        when(authenticationService.getAuthenticatedUser()).thenReturn(user);
-
-        List<BookReview> result = service.getByBookId(bookId);
-
-        assertTrue(result.isEmpty());
-        verify(metadataRefreshService, never()).fetchMetadataForBook(anyList(), any(BookEntity.class));
-    }
-
-    @Test
-    void getByBookId_fetchesAndSavesReviews_whenAdminUserAndNoExistingReviews() {
-        Long bookId = 1L;
-        AppSettings appSettings = new AppSettings();
-        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(true, MetadataProvider.Amazon));
-        BookLoreUser user = createUser(true, false);
-        BookEntity bookEntity = new BookEntity();
-        bookEntity.setMetadata(new BookMetadataEntity());
-        BookReview freshReview = createBookReview(MetadataProvider.Amazon);
-        BookReviewEntity savedEntity = createBookReviewEntity(MetadataProvider.Amazon);
-
-        when(bookReviewRepository.findByBookMetadataBookId(bookId))
-            .thenReturn(Collections.emptyList())
-            .thenReturn(Collections.singletonList(savedEntity));
-        when(appSettingService.getAppSettings()).thenReturn(appSettings);
-        when(authenticationService.getAuthenticatedUser()).thenReturn(user);
-        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
-        when(mapper.toDto(savedEntity)).thenReturn(freshReview);
-
-        Map<MetadataProvider, BookMetadata> metadataMap = new EnumMap<>(MetadataProvider.class);
-        metadataMap.put(MetadataProvider.Amazon, BookMetadata.builder()
-            .bookReviews(Collections.singletonList(freshReview))
-            .build());
-        when(metadataRefreshService.fetchMetadataForBook(
-            eq(Collections.singletonList(MetadataProvider.Amazon)), eq(bookEntity)))
-            .thenReturn(metadataMap);
-
-        List<BookReview> result = service.getByBookId(bookId);
-
-        assertEquals(1, result.size());
-        assertEquals(freshReview, result.getFirst());
-        verify(bookReviewUpdateService).addReviewsToBook(
-            Collections.singletonList(freshReview), bookEntity.getMetadata());
-        verify(bookRepository).save(bookEntity);
-    }
-
-    @Test
-    void getByBookId_fetchesAndSavesReviews_whenLibraryManipulatorAndNoExistingReviews() {
-        Long bookId = 1L;
-        AppSettings appSettings = new AppSettings();
-        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(true, MetadataProvider.GoodReads));
-        BookLoreUser user = createUser(false, true);
-        BookEntity bookEntity = new BookEntity();
-        bookEntity.setMetadata(new BookMetadataEntity());
-        BookReview freshReview = createBookReview(MetadataProvider.GoodReads);
-        BookReviewEntity savedEntity = createBookReviewEntity(MetadataProvider.GoodReads);
-
-        when(bookReviewRepository.findByBookMetadataBookId(bookId))
-            .thenReturn(Collections.emptyList())
-            .thenReturn(Collections.singletonList(savedEntity));
-        when(appSettingService.getAppSettings()).thenReturn(appSettings);
-        when(authenticationService.getAuthenticatedUser()).thenReturn(user);
-        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
-        when(mapper.toDto(savedEntity)).thenReturn(freshReview);
-
-        Map<MetadataProvider, BookMetadata> metadataMap = new EnumMap<>(MetadataProvider.class);
-        metadataMap.put(MetadataProvider.GoodReads, BookMetadata.builder()
-            .bookReviews(Collections.singletonList(freshReview))
-            .build());
-        when(metadataRefreshService.fetchMetadataForBook(
-            eq(Collections.singletonList(MetadataProvider.GoodReads)), eq(bookEntity)))
-            .thenReturn(metadataMap);
-
-        List<BookReview> result = service.getByBookId(bookId);
-
-        assertEquals(1, result.size());
-        verify(bookReviewUpdateService).addReviewsToBook(anyList(), any());
-        verify(bookRepository).save(bookEntity);
+        assertTrue(service.getByBookId(bookId).isEmpty());
+        verifyNoInteractions(metadataRefreshService);
+        verify(bookRepository, never()).save(any());
     }
 
     @Test
@@ -346,46 +229,45 @@ class BookReviewServiceTest {
     @Test
     void delete_removesReview_whenReviewExists() {
         Long reviewId = 1L;
+        BookReviewEntity existing = createBookReviewEntity(MetadataProvider.Amazon);
+        BookLoreUser user = createUser(false, false);
 
-        when(bookReviewRepository.existsById(reviewId)).thenReturn(true);
+        when(bookAccessService.isAccessible(user, 2L)).thenReturn(true);
+        when(bookReviewRepository.findById(reviewId)).thenReturn(Optional.of(existing));
 
-        service.delete(reviewId);
+        service.delete(user, reviewId);
 
         verify(bookReviewRepository).deleteById(reviewId);
     }
 
     @Test
-    void delete_throwsException_whenReviewNotFound() {
+    void delete_throwsException_whenNoAccess() {
         Long reviewId = 1L;
+        BookReviewEntity bookReview = createBookReviewEntity(MetadataProvider.Amazon);
+        BookLoreUser user = createUser(false, false);
 
-        when(bookReviewRepository.existsById(reviewId)).thenReturn(false);
+        when(bookAccessService.isAccessible(user, 2L)).thenReturn(false);
+        when(bookReviewRepository.findById(reviewId)).thenReturn(Optional.of(bookReview));
 
         APIException exception = assertThrows(APIException.class,
-            () -> service.delete(reviewId));
+                () -> service.delete(user, reviewId));
 
         assertEquals("Review not found with ID: " + reviewId, exception.getMessage());
         verify(bookReviewRepository, never()).deleteById(reviewId);
     }
 
     @Test
-    void getByBookId_returnsEmptyList_whenReviewsLocked() {
-        Long bookId = 1L;
-        BookEntity bookEntity = new BookEntity();
-        BookMetadataEntity metadata = new BookMetadataEntity();
-        metadata.setReviewsLocked(true);
-        bookEntity.setMetadata(metadata);
-        AppSettings appSettings = new AppSettings();
-        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(true, MetadataProvider.Amazon));
+    void delete_throwsException_whenReviewNotFound() {
+        Long reviewId = 1L;
+        BookLoreUser user = createUser(false, false);
 
-        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
-        when(bookReviewRepository.findByBookMetadataBookId(bookId)).thenReturn(Collections.emptyList());
-        when(appSettingService.getAppSettings()).thenReturn(appSettings);
+        when(bookReviewRepository.findById(reviewId)).thenReturn(Optional.empty());
 
-        List<BookReview> result = service.getByBookId(bookId);
+        APIException exception = assertThrows(APIException.class,
+            () -> service.delete(user, reviewId));
 
-        assertTrue(result.isEmpty());
-        verify(metadataRefreshService, never()).fetchMetadataForBook(anyList(), any(BookEntity.class));
-        verify(bookRepository, never()).save(any());
+        assertEquals("Review not found with ID: " + reviewId, exception.getMessage());
+        verify(bookReviewRepository, never()).deleteById(reviewId);
     }
 
     @Test
@@ -410,5 +292,30 @@ class BookReviewServiceTest {
         verify(bookReviewRepository, never()).deleteByBookMetadataBookId(anyLong());
         verify(metadataRefreshService, never()).fetchMetadataForBook(anyList(), any(BookEntity.class));
         verify(bookRepository, never()).save(any());
+    }
+
+    @Test
+    void refreshReviews_keepsExistingReviews_whenProvidersReturnNoReviews() {
+        Long bookId = 1L;
+        BookReviewEntity existing = createBookReviewEntity(MetadataProvider.Amazon);
+        BookReview dto = createBookReview(MetadataProvider.Amazon);
+        BookMetadataEntity metadata = new BookMetadataEntity();
+        metadata.setReviews(new HashSet<>(List.of(existing)));
+        BookEntity bookEntity = new BookEntity();
+        bookEntity.setMetadata(metadata);
+        AppSettings appSettings = new AppSettings();
+        appSettings.setMetadataPublicReviewsSettings(createReviewSettings(true, MetadataProvider.Amazon));
+
+        when(bookRepository.findByIdWithMetadata(bookId)).thenReturn(Optional.of(bookEntity));
+        when(appSettingService.getAppSettings()).thenReturn(appSettings);
+        when(metadataRefreshService.fetchMetadataForBook(List.of(MetadataProvider.Amazon), bookEntity)).thenReturn(Map.of());
+        when(bookReviewRepository.findByBookMetadataBookId(bookId)).thenReturn(List.of(existing));
+        when(mapper.toDto(existing)).thenReturn(dto);
+
+        List<BookReview> result = service.refreshReviews(bookId);
+
+        assertEquals(List.of(dto), result);
+        assertEquals(1, metadata.getReviews().size());
+        verify(bookReviewRepository, never()).deleteByBookMetadataBookId(anyLong());
     }
 }

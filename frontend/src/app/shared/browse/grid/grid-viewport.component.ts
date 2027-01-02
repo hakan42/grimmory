@@ -9,10 +9,12 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   runInInjectionContext,
   signal,
   untracked,
 } from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
 import {type VirtualItem} from '@tanstack/angular-virtual';
 
@@ -77,7 +79,7 @@ export class BrowseGridViewportComponent<T> implements OnInit {
   private readonly scrollMargin = signal(0);
   private readonly initialScrollOffset = () =>
     this.scrollPosition.getPosition(this.scrollPosition.keyFor(this.route, 'grid')) ?? 0;
-  private scrollRestored = false;
+  private readonly scrollRestored = linkedSignal({source: toSignal(this.route.params), computation: () => false});
 
   private readonly mountedKeys = signal<ReadonlySet<VirtualItem['key']>>(new Set());
   private admissionFrame: number | null = null;
@@ -97,14 +99,14 @@ export class BrowseGridViewportComponent<T> implements OnInit {
 
     effect(() => {
       const g = this.grid();
-      if (!g || this.scrollRestored || this.skeletonFill() || this.items().length === 0) {
+      if (!g || this.scrollRestored() || this.skeletonFill() || this.items().length === 0) {
         return;
       }
-      this.scrollRestored = true;
-      const offset = this.initialScrollOffset();
-      if (offset > 0) {
-        runOnNextTwoFrames(() => g.virtualizer.scrollToOffset(offset), this.destroyRef);
-      }
+      this.scrollRestored.set(true);
+      runOnNextTwoFrames(() => {
+        const offset = this.initialScrollOffset();
+        if (offset > 0) g.virtualizer.scrollToOffset(offset);
+      }, this.destroyRef);
     });
 
     effect(() => {
@@ -179,7 +181,12 @@ export class BrowseGridViewportComponent<T> implements OnInit {
   }
 
   private enterElementMode(): void {
+    const scroller = this.scrollHost().nativeElement;
     this.scrollElementRef.set(this.scrollHost());
+    this.trackScrollMargin(
+      () => this.hostRef.nativeElement.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop,
+      scrollerChildContaining(scroller, this.hostRef.nativeElement),
+    );
   }
 
   private enterWindowMode(): void {
@@ -192,10 +199,13 @@ export class BrowseGridViewportComponent<T> implements OnInit {
     this.destroyRef.onDestroy(() => {
       history.scrollRestoration = previousRestoration;
     });
-    this.trackScrollMargin(() => this.hostRef.nativeElement.getBoundingClientRect().top + window.scrollY);
+    this.trackScrollMargin(
+      () => this.hostRef.nativeElement.getBoundingClientRect().top + window.scrollY,
+      this.hostRef.nativeElement.closest<HTMLElement>('.app-page') ?? this.hostRef.nativeElement,
+    );
   }
 
-  private trackScrollMargin(measure: () => number): void {
+  private trackScrollMargin(measure: () => number, target: HTMLElement): void {
     const measureMargin = (): void => {
       this.scrollMargin.set(Math.max(0, Math.round(measure())));
     };
@@ -203,7 +213,6 @@ export class BrowseGridViewportComponent<T> implements OnInit {
 
     window.addEventListener('resize', measureMargin, {passive: true});
 
-    const target = this.hostRef.nativeElement.closest<HTMLElement>('.app-page') ?? this.hostRef.nativeElement;
     const marginObserver = new ResizeObserver(measureMargin);
     marginObserver.observe(target);
 
@@ -275,6 +284,14 @@ export class BrowseGridViewportComponent<T> implements OnInit {
 }
 
 const SKELETON_OVERSCAN_ROWS = 2;
+
+function scrollerChildContaining(scroller: HTMLElement, element: HTMLElement): HTMLElement {
+  let child = element;
+  while (child.parentElement && child.parentElement !== scroller) {
+    child = child.parentElement;
+  }
+  return child;
+}
 
 function skeletonFillCount(
   viewportHeight: number,

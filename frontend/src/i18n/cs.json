@@ -1,5 +1,6 @@
 {
   "common": {
+    "viewDocumentation": "",
     "save": "Uložit",
     "cancel": "Zrušit",
     "delete": "Smazat",
@@ -25,19 +26,18 @@
     "discard": "Zahodit",
     "review": "",
     "libraryPathInaccessible": "",
-    "displaySettings": "",
-    "cardSize": "",
-    "decreaseCardSize": "",
-    "increaseCardSize": "",
-    "cardSizeControls": "",
     "on": "",
     "off": "",
     "moreActionsFor": "",
+    "loadError": "",
     "dialogLoadError": "",
     "commandFailed": "",
     "serverUnreachable": "",
     "metadata": "",
-    "openInNewTab": ""
+    "openInNewTab": "",
+    "clearAll": "",
+    "lockAll": "",
+    "unlockAll": ""
   },
   "auth": {
     "oidc": {
@@ -378,6 +378,29 @@
       "preferencesUpdated": "",
       "preferencesUpdatedDetail": ""
     },
+    "localSettings": {
+      "title": "",
+      "description": "",
+      "cacheTitle": "",
+      "cacheDescription": "",
+      "enableCache": "",
+      "enableCacheDescription": "",
+      "cacheUsage": "",
+      "cacheUsageDescription": "",
+      "refresh": "",
+      "clearCache": "",
+      "clearCacheDescription": "",
+      "confirm": {
+        "clearHeader": "",
+        "clearMessage": ""
+      },
+      "toast": {
+        "clearedSummary": "",
+        "clearedDetail": "",
+        "clearFailedSummary": "",
+        "clearFailedDetail": ""
+      }
+    },
     "fonts": {
       "sectionTitle": "",
       "sectionDesc": "",
@@ -534,23 +557,6 @@
       "sortSavedDetail": "",
       "editSort": "",
       "tableSortConfig": ""
-    },
-    "sidebarSort": {
-      "sectionTitle": "",
-      "sectionDesc": "",
-      "library": "",
-      "libraryDesc": "",
-      "shelf": "",
-      "shelfDesc": "",
-      "magicShelf": "",
-      "magicShelfDesc": "",
-      "selectSorting": "",
-      "nameAsc": "",
-      "nameDesc": "",
-      "creationAsc": "",
-      "creationDesc": "",
-      "prefsUpdated": "",
-      "prefsUpdatedDetail": ""
     },
     "metaCenter": {
       "sectionTitle": "",
@@ -1117,17 +1123,24 @@
     "status": {
       "running": "",
       "stale": "",
-      "neverRun": "",
-      "justNow": ""
+      "neverRun": ""
     },
     "cron": {
       "noSchedule": "",
-      "edit": "",
+      "edit": "Upravit",
       "placeholder": "",
       "validationPrefix": "",
       "invalidField": "",
       "updateSuccess": "",
-      "updateError": ""
+      "updateError": "",
+      "fields": {
+        "seconds": "",
+        "minutes": "",
+        "hours": "",
+        "dayOfMonth": "",
+        "month": "",
+        "dayOfWeek": ""
+      }
     },
     "buttons": {
       "run": "",
@@ -1191,6 +1204,58 @@
       "action": "",
       "description": "",
       "ip": ""
+    },
+    "allUsers": "",
+    "allActions": "",
+    "actions": {
+      "LOGIN_SUCCESS": "",
+      "LOGIN_FAILED": "",
+      "USER_CREATED": "",
+      "USER_UPDATED": "",
+      "USER_DELETED": "",
+      "PASSWORD_CHANGED": "",
+      "LIBRARY_CREATED": "",
+      "LIBRARY_UPDATED": "",
+      "LIBRARY_DELETED": "",
+      "LIBRARY_SCANNED": "",
+      "BOOK_UPLOADED": "",
+      "BOOK_DELETED": "",
+      "PERMISSIONS_CHANGED": "",
+      "METADATA_UPDATED": "",
+      "SETTINGS_UPDATED": "",
+      "OIDC_CONFIG_CHANGED": "",
+      "TASK_EXECUTED": "",
+      "BOOK_SENT": "",
+      "SHELF_CREATED": "",
+      "SHELF_UPDATED": "",
+      "SHELF_DELETED": "",
+      "MAGIC_SHELF_CREATED": "",
+      "MAGIC_SHELF_UPDATED": "",
+      "MAGIC_SHELF_DELETED": "",
+      "EMAIL_PROVIDER_CREATED": "",
+      "EMAIL_PROVIDER_UPDATED": "",
+      "EMAIL_PROVIDER_DELETED": "",
+      "OPDS_USER_CREATED": "",
+      "OPDS_USER_DELETED": "",
+      "OPDS_USER_UPDATED": "",
+      "NAMING_PATTERN_CHANGED": "",
+      "LOGIN_RATE_LIMITED": "",
+      "REFRESH_RATE_LIMITED": "",
+      "DUPLICATE_BOOKS_MERGED": "",
+      "BOOK_FILE_DETACHED": "",
+      "AUTHOR_METADATA_UPDATED": "",
+      "AUTHOR_DELETED": "",
+      "LOGOUT": "",
+      "BACKCHANNEL_LOGOUT": "",
+      "OIDC_GROUP_MAPPING_CREATED": "",
+      "OIDC_GROUP_MAPPING_UPDATED": "",
+      "OIDC_GROUP_MAPPING_DELETED": "",
+      "OIDC_CONNECTION_TEST": "",
+      "OIDC_FORCE_ONLY_MODE_CHANGED": "",
+      "OIDC_LOGIN_SUCCESS": "",
+      "OIDC_LOGIN_FAILED": "",
+      "OIDC_USER_PROVISIONED": "",
+      "OIDC_ACCOUNT_LINKED": ""
     }
   },
   "settingsAuth": {
@@ -1285,7 +1350,12 @@
       "descriptionPlaceholder": "",
       "adminLabel": "",
       "permissionsLabel": "",
-      "librariesLabel": ""
+      "librariesLabel": "",
+      "syncModes": {
+        "disabled": "",
+        "onLoginReplace": "",
+        "onLoginAdditive": ""
+      }
     },
     "infoPanel": {
       "sectionTitle": "",
@@ -1517,7 +1587,7 @@
       "chooseTooltip": "",
       "uploadBtn": "",
       "uploadTooltip": "",
-      "clearBtn": "",
+      "clearBtn": "Vyčistit",
       "clearTooltip": "",
       "uploadHint": "",
       "uploading": "",
@@ -1593,34 +1663,107 @@
       "foldersWillBeSelected": "",
       "selectDirectoriesBtn": ""
     },
-    "liveNotification": {
-      "defaultMessage": ""
-    },
-    "metadataProgress": {
-      "taskStalled": "",
-      "taskCancelled": "",
-      "cancellationScheduledSummary": "",
-      "cancellationScheduledDetail": "",
-      "cancelFailedSummary": "",
-      "cancelFailedDetail": "",
-      "taskTitle": "",
-      "tagReview": "",
-      "tagAuto": "",
-      "bookProgress": "",
-      "reviewBtn": "",
-      "discardBtn": "",
-      "dismissBtn": "",
-      "discardTooltip": "",
-      "cancelBtn": "",
-      "cancelTooltip": "",
-      "statusInProgress": "",
-      "statusCompleted": "",
-      "statusError": "",
-      "statusCancelled": ""
-    },
     "reader": {
       "failedToLoadPages": "",
-      "failedToLoadBook": ""
+      "failedToLoadBook": "",
+      "annotationColors": {
+        "yellow": "",
+        "green": "",
+        "blue": "",
+        "pink": "",
+        "orange": "",
+        "amber": "",
+        "purple": "",
+        "deepOrange": "",
+        "darkGold": "",
+        "forestGreen": "",
+        "dodgerBlue": "",
+        "crimson": "",
+        "darkOrange": ""
+      }
+    },
+    "fileMover": {
+      "title": "",
+      "previewFile": "",
+      "previewFiles": "",
+      "metadataWarning": "",
+      "learnMore": "",
+      "hide": "",
+      "infoOrganize": "",
+      "infoNaming": "",
+      "infoMove": "",
+      "infoMetadata": "",
+      "namingRules": "",
+      "bookCount": "",
+      "booksCount": "",
+      "noPattern": "",
+      "librarySetting": "",
+      "appDefault": "",
+      "unknownLibrary": "",
+      "bulkAssignment": "",
+      "setAllFiles": "",
+      "libraryPlaceholder": "",
+      "pathPlaceholder": "",
+      "filePreview": "",
+      "columns": {
+        "id": "",
+        "currentPath": "",
+        "targetLibrary": "",
+        "libraryPath": "",
+        "newPath": ""
+      },
+      "noPaths": "",
+      "previous": "",
+      "pageInfo": "",
+      "fileMoved": "",
+      "filesMoved": "",
+      "moveFiles": "",
+      "moving": ""
+    },
+    "iconPicker": {
+      "title": "",
+      "description": "",
+      "tabDefault": "",
+      "tabSvgLibrary": "",
+      "tabAddCustom": "",
+      "searchPlaceholder": "",
+      "svgSearchPlaceholder": "",
+      "loading": "",
+      "dropToDelete": "",
+      "svgInput": "",
+      "iconName": "",
+      "iconNamePlaceholder": "",
+      "svgCode": "",
+      "preview": "",
+      "addToQueue": "",
+      "queue": "",
+      "saveAll": "",
+      "errors": {
+        "noContent": "",
+        "noName": "",
+        "invalidName": "",
+        "nameTooLong": "",
+        "missingSvgTag": "",
+        "svgTooLarge": "",
+        "parseFailed": "",
+        "loadFailed": "",
+        "deleteFailed": "",
+        "saveFailed": ""
+      },
+      "toast": {
+        "savedSummary": "",
+        "iconSavedDetail": "",
+        "iconsSavedDetail": "",
+        "partialSummary": "",
+        "iconPartialDetail": "",
+        "iconsPartialDetail": "",
+        "saveFailedSummary": "",
+        "iconFailedDetail": "",
+        "iconsFailedDetail": "",
+        "deletedSummary": "",
+        "deletedDetail": "",
+        "deleteFailedSummary": ""
+      }
     },
     "settingsHelper": {
       "settingsSavedSummary": "",
@@ -1682,13 +1825,12 @@
         "nextIssue": ""
       },
       "rating": {
-        "valueText": "",
-        "setRatingTo": ""
+        "valueText": ""
       },
       "select": {
         "clearSelection": "",
         "noResults": "",
-        "search": "",
+        "search": "Hledat",
         "selectedCount": ""
       },
       "shelfMenu": {
@@ -1725,7 +1867,7 @@
       "empty": "",
       "bookSearchError": "",
       "hintNavigate": "",
-      "hintSelect": "",
+      "hintSelect": "vybrat",
       "ariaLabel": "",
       "groups": {
         "action": "",
@@ -1740,7 +1882,6 @@
     },
     "menu": {
       "adjustSidebarWidth": "",
-      "home": "",
       "dashboard": "",
       "allBooks": "",
       "libraries": "",
@@ -1754,23 +1895,34 @@
       "updateAvailable": "",
       "versionCopied": "",
       "versionCopyFailed": "",
-      "tools": "",
       "collapseSidebar": "",
       "expandSidebar": "",
       "goToDashboard": "",
-      "notifications": "",
       "primaryNav": "",
       "resizeSidebar": "",
-      "search": "",
-      "add": "",
+      "sidebarCollapsed": "",
+      "search": "Hledat",
       "createMagicShelf": "",
       "editSidebar": "",
       "doneEditing": "",
       "more": "",
+      "less": "",
+      "showItem": "",
+      "resetSidebar": "",
+      "moveItemUp": "",
+      "moveItemDown": "",
+      "sortBy": "",
+      "sortSidebarGroup": "",
+      "sortNameAsc": "",
+      "sortNameDesc": "",
+      "sortCreationAsc": "",
+      "sortCreationDesc": "",
+      "sortManual": "",
       "account": "",
       "settings": "",
       "libraryStats": "",
       "readingStats": "",
+      "stats": "",
       "metadataManager": "",
       "bookdrop": "",
       "createLibrary": "",
@@ -1779,6 +1931,32 @@
       "profile": "",
       "logout": "",
       "toggleNavigation": ""
+    },
+    "activity": {
+      "title": "",
+      "fetch": {
+        "IN_PROGRESS": "",
+        "ERROR": "",
+        "COMPLETED": "",
+        "CANCELLED": ""
+      },
+      "review": {
+        "COMPLETED": "",
+        "ERROR": ""
+      },
+      "import": {
+        "IN_PROGRESS": "",
+        "COMPLETED": ""
+      },
+      "progress": "",
+      "booksToReview": "",
+      "cancel": "Zrušit",
+      "openReview": "",
+      "discard": "Zahodit",
+      "dismiss": "Zrušit",
+      "openLibrary": "",
+      "cancelScheduledSummary": "",
+      "cancelScheduledDetail": ""
     },
     "closeNavigation": "",
     "pageHeader": {
@@ -1847,6 +2025,7 @@
       "metadataSourcePreferSidecar": "",
       "metadataSourcePreferEmbedded": "",
       "metadataSourceNone": "",
+      "audiobook": "",
       "organizationMode": "",
       "organizationModeTooltip": "",
       "organizationModeLockedTooltip": "",
@@ -1882,12 +2061,6 @@
         "createFailedSummary": "",
         "createFailedDetail": ""
       }
-    },
-    "loading": {
-      "title": "",
-      "processing": "",
-      "complete": "",
-      "openLibrary": ""
     }
   },
   "bookdrop": {
@@ -1925,8 +2098,6 @@
     },
     "fileReview": {
       "title": "",
-      "viewDocumentationTooltip": "",
-      "description": "",
       "rescan": "",
       "rescanTooltip": "",
       "loadingMessage": "",
@@ -1956,11 +2127,11 @@
       "selectedCountTooltip": "",
       "selectAll": "",
       "selectAllTooltip": "",
-      "clear": "",
+      "clear": "Vyčistit",
       "clearTooltip": "",
       "reset": "",
       "resetTooltip": "",
-      "delete": "",
+      "delete": "Smazat",
       "deleteTooltip": "",
       "finalize": "",
       "finalizeTooltip": "",
@@ -1979,7 +2150,7 @@
         "confirmFinalizeAccept": "",
         "confirmDeleteMessage": "",
         "confirmDeleteHeader": "",
-        "confirmDeleteAccept": "",
+        "confirmDeleteAccept": "Smazat",
         "filesDeletedSummary": "",
         "filesDeletedDetail": "",
         "deleteFailedSummary": "",
@@ -2004,11 +2175,6 @@
         "patternExtractionCacheFailedDetail": "",
         "extractMetadataDialogHeader": ""
       }
-    },
-    "filesWidget": {
-      "title": "",
-      "lastUpdated": "",
-      "reviewBtn": ""
     },
     "finalizeResult": {
       "panelTitle": "",
@@ -2085,11 +2251,9 @@
   "metadata": {
     "center": {
       "title": "",
-      "description": "",
       "tabView": "",
       "tabEdit": "",
-      "tabSearch": "",
-      "tabSidecar": ""
+      "tabSearch": ""
     },
     "readingSessions": {
       "loading": "",
@@ -2117,84 +2281,31 @@
       "uploadAudiobookCoverTooltip": "",
       "regenerateAudiobookCoverTooltip": "",
       "generateCustomAudiobookCoverTooltip": "",
-      "title": "",
-      "subtitle": "",
-      "language": "",
-      "authors": "",
-      "publisher": "",
-      "publishDate": "",
-      "genres": "",
-      "moods": "",
-      "tags": "",
-      "seriesName": "",
-      "seriesNumber": "",
-      "seriesTotal": "",
-      "publicReviews": "",
       "noValue": "",
-      "isbn10": "",
-      "isbn13": "",
-      "ageRating": "",
-      "contentRating": "",
-      "pages": "",
-      "description": "",
       "audiobookDetails": "",
       "comicBookDetails": "",
       "providerMetadata": "",
-      "closeBtn": "",
-      "previousBookBtn": "",
-      "nextBookBtn": "",
       "autoFetchBtn": "",
       "fetchingBtn": "",
-      "unlockAllBtn": "",
-      "lockAllBtn": "",
-      "saveBtn": "",
+      "saveBtn": "Uložit",
       "fetchFromFileBtn": "",
       "fetchFromFileTooltip": "",
       "writtenToFileTooltip": "",
-      "previousBookTooltip": "",
-      "nextBookTooltip": "",
       "autoFetchTooltip": "",
       "unlockAllTooltip": "",
       "lockAllTooltip": "",
-      "navigationPosition": "",
       "booleanUnknown": "",
-      "booleanYes": "",
-      "booleanNo": "",
-      "contentRatingEveryone": "",
-      "contentRatingTeen": "",
-      "contentRatingMature": "",
-      "contentRatingAdult": "",
-      "contentRatingExplicit": "",
-      "ageRatingAllAges": "",
-      "selectPlaceholder": "",
+      "booleanYes": "Ano",
+      "booleanNo": "Ne",
+      "selectPlaceholder": "Vybrat",
       "toast": {
         "successSummary": "",
-        "metadataUpdated": "",
-        "errorSummary": "",
-        "metadataUpdateFailed": "",
-        "metadataLocked": "",
-        "allFieldsLocked": "",
-        "metadataUnlocked": "",
-        "allFieldsUnlocked": "",
-        "lockStateFailed": "",
-        "uploadFailedSummary": "",
-        "uploadFailedDetail": "",
-        "uploadErrorSummary": "",
-        "uploadErrorDetail": "",
-        "coverRegenerated": "",
+        "errorSummary": "Chyba",
         "partialSuccessSummary": "",
         "coverRegenPartialDetail": "",
-        "coverRegenFailed": "",
-        "customCoverGenerated": "",
         "customCoverPartialDetail": "",
-        "customCoverFailed": "",
-        "audiobookCoverRegenerated": "",
         "audiobookCoverRegenPartialDetail": "",
-        "audiobookCoverRegenFailed": "",
-        "customAudiobookCoverGenerated": "",
         "customAudiobookCoverPartialDetail": "",
-        "customAudiobookCoverFailed": "",
-        "audiobookUploadFailed": "",
         "fileMetadataLoaded": "",
         "fileMetadataFailed": ""
       }
@@ -2205,14 +2316,6 @@
       "copyMissingTooltip": "",
       "copyAllTooltip": "",
       "sectionCoverImage": "",
-      "sectionBasicInfo": "",
-      "sectionTagsCategories": "",
-      "sectionDescription": "",
-      "sectionSeriesInfo": "",
-      "sectionBookDetails": "",
-      "sectionComicDetails": "",
-      "sectionAudiobookDetails": "",
-      "sectionProviderMetadata": "",
       "coverLabelEbook": "",
       "coverLabel": "",
       "coverLabelAudiobook": "",
@@ -2229,18 +2332,7 @@
       "lockAllTooltip": "",
       "backToListBtn": "",
       "saveChangesBtn": "",
-      "na": "",
-      "toast": {
-        "successSummary": "",
-        "metadataUpdated": "",
-        "errorSummary": "",
-        "metadataUpdateFailed": "",
-        "metadataLocked": "",
-        "allFieldsLocked": "",
-        "metadataUnlocked": "",
-        "allFieldsUnlocked": "",
-        "lockStateFailed": ""
-      }
+      "na": ""
     },
     "searcher": {
       "providersLabel": "",
@@ -2252,7 +2344,7 @@
       "isbnPlaceholder": "",
       "titlePlaceholder": "",
       "authorPlaceholder": "",
-      "searchBtn": "",
+      "searchBtn": "Hledat",
       "searchResults": "",
       "booksFound": "",
       "fetching": "",
@@ -2262,7 +2354,7 @@
       "noResultsFound": "",
       "noResultsHint": "",
       "searchFailed": "",
-      "selectOverlay": ""
+      "selectOverlay": "Vybrat"
     },
     "tabs": {
       "moreInSeries": "",
@@ -2284,7 +2376,7 @@
       "streamingReaderTooltip": "",
       "playTooltip": "",
       "downloadTooltip": "",
-      "deleteTooltip": "",
+      "deleteTooltip": "Smazat",
       "detachTooltip": "",
       "downloadAllTooltip": "",
       "physicalBookHint": "",
@@ -2300,162 +2392,54 @@
     "viewer": {
       "metadataLocked": "",
       "metadataUnlocked": "",
-      "genresLabel": "",
-      "moodsLabel": "",
-      "tagsLabel": "",
-      "libraryLabel": "",
-      "shelvesLabel": "",
-      "publisherLabel": "",
-      "publishedLabel": "",
-      "languageLabel": "",
       "formatsLabel": "",
       "primaryBadge": "",
       "firstAuthorBadge": "",
       "physicalBadge": "",
       "grimmoryProgressLabel": "",
-      "metadataMatchLabel": "",
-      "isbnLabel": "",
-      "readStatusLabel": "",
       "koreaderProgressLabel": "",
       "koboProgressLabel": "",
-      "finishedOnLabel": "",
-      "pageCountLabel": "",
-      "ageRatingLabel": "",
-      "contentRatingLabel": "",
-      "fileSizeLabel": "",
       "filePathLabel": "",
       "resetProgress": "",
       "resetRating": "",
       "saveDate": "",
-      "cancelDate": "",
-      "synopsisTitle": "",
+      "cancelDate": "Zrušit",
       "showLess": "",
       "showMore": "",
-      "comicDetailsTitle": "",
-      "creatorsTitle": "",
-      "universeTitle": "",
-      "comicIssue": "",
-      "comicVolume": "",
+      "showMoreCount": "",
       "comicVol": "",
-      "comicStoryArc": "",
-      "comicAltSeries": "",
-      "comicFormat": "",
-      "comicImprint": "",
-      "pencillers": "",
-      "inkers": "",
-      "colorists": "",
-      "letterers": "",
-      "coverArtists": "",
-      "editors": "",
-      "characters": "",
-      "teams": "",
-      "locations": "",
-      "manga": "",
-      "blackAndWhite": "",
       "rightToLeft": "",
-      "notesLabel": "",
       "audiobookDuration": "",
-      "audiobookNarrator": "",
       "audiobookChapters": "",
       "audiobookBitrate": "",
       "audiobookSampleRate": "",
       "audiobookChannels": "",
       "audiobookCodec": "",
-      "audiobookAbridged": "",
       "abridged": "",
       "unabridged": "",
-      "readBtn": "",
-      "playBtn": "",
-      "continueReadingBtn": "",
-      "continueBtn": "",
-      "fetchMetadataBtn": "",
-      "fetchingBtn": "",
       "fetchMetadataTooltip": "",
       "goToPreviousBook": "",
       "goToNextBook": "",
-      "personalRating": "",
       "ratingTooltip": "",
       "ratingTooltipNoReviews": "",
       "loadingBookDetails": "",
-      "menuStreamingReader": "",
-      "menuStandardReader": "",
-      "menuShelf": "",
+      "readingOptions": "",
+      "menuDefaultFormat": "",
+      "menuStreamEpub": "",
       "menuUploadFile": "",
-      "menuOrganizeFiles": "",
-      "menuSendBook": "",
-      "menuQuickSend": "",
-      "menuCustomSend": "",
       "menuMarkPhysical": "",
       "menuUnmarkPhysical": "",
       "menuAttachToAnotherBook": "",
-      "menuDeleteFileFormats": "",
-      "menuDeleteSupplementaryFiles": "",
-      "menuDeleteBookAllFiles": "",
-      "menuDeleteBook": "",
       "navigationPosition": "",
       "channelMono": "",
       "channelStereo": "",
       "channelMultiple": "",
-      "toast": {
-        "readStatusUpdatedSummary": "",
-        "readStatusUpdatedDetail": "",
-        "readStatusFailedSummary": "",
-        "readStatusFailedDetail": "",
-        "progressResetSummary": "",
-        "progressResetDetail": "",
-        "progressResetFailedSummary": "",
-        "progressResetFailedDetail": "",
-        "ratingSavedSummary": "",
-        "ratingSavedDetail": "",
-        "ratingFailedSummary": "",
-        "ratingFailedDetail": "",
-        "ratingResetSummary": "",
-        "ratingResetDetail": "",
-        "ratingResetFailedSummary": "",
-        "ratingResetFailedDetail": "",
-        "quickSendSuccessSummary": "",
-        "quickSendSuccessDetail": "",
-        "quickSendErrorSummary": "",
-        "quickSendErrorDetail": "",
-        "deleteSupplementarySuccessSummary": "",
-        "deleteSupplementarySuccessDetail": "",
-        "deleteSupplementaryErrorSummary": "",
-        "deleteSupplementaryErrorDetail": "",
-        "deleteFormatSuccessSummary": "",
-        "deleteFormatSuccessDetail": "",
-        "deleteFormatErrorSummary": "",
-        "deleteFormatErrorDetail": "",
-        "detachFileSuccessSummary": "",
-        "detachFileSuccessDetail": "",
-        "detachFileErrorSummary": "",
-        "detachFileErrorDetail": "",
-        "dateUpdatedSummary": "",
-        "dateUpdatedDetail": "",
-        "dateUpdateFailedSummary": "",
-        "dateUpdateFailedDetail": ""
-      },
       "confirm": {
         "resetProgressMessage": "",
-        "resetProgressHeader": "",
-        "deleteSupplementaryMessage": "",
-        "deleteSupplementaryHeader": "",
-        "deleteOnlyFormatMessage": "",
-        "deleteOnlyFormatHeader": "",
-        "deletePrimaryFormatMessage": "",
-        "deletePrimaryFormatHeader": "",
-        "deleteAltFormatMessage": "",
-        "deleteAltFormatHeader": "",
-        "deleteFileBtn": "",
         "detachFileHeader": "",
         "detachFileMessage": "",
         "detachFileCopyMetadata": "",
-        "detachFileBtn": "",
-        "deleteBookMessage": "",
-        "deleteBookAllFilesMessage": "",
-        "deleteEverythingBtn": "",
-        "largeFileMessage": "",
-        "largeFileHeader": "",
-        "sendAnyway": ""
+        "detachFileBtn": ""
       }
     },
     "sidecar": {
@@ -2465,30 +2449,19 @@
       "exportTooltip": "",
       "importBtn": "",
       "importTooltip": "",
-      "noSidecarTitle": "",
       "noSidecarDescription": "",
       "generatedLabel": "",
       "versionLabel": "",
       "byLabel": "",
       "coverFileLabel": "",
+      "showContents": "",
       "loading": "",
       "readFailed": "",
       "syncStatusInSync": "",
       "syncStatusOutdated": "",
       "syncStatusConflict": "",
       "syncStatusMissing": "",
-      "syncStatusNA": "",
-      "syncStatusUnknown": "",
-      "toast": {
-        "exportSuccessSummary": "",
-        "exportSuccessDetail": "",
-        "exportFailedSummary": "",
-        "exportFailedDetail": "",
-        "importSuccessSummary": "",
-        "importSuccessDetail": "",
-        "importFailedSummary": "",
-        "importFailedDetail": ""
-      }
+      "syncStatusNA": ""
     },
     "coverSearch": {
       "searchAudiobookCover": "",
@@ -2499,7 +2472,7 @@
       "titlePlaceholder": "",
       "authorLabel": "",
       "authorPlaceholder": "",
-      "searchBtn": "",
+      "searchBtn": "Hledat",
       "resetSearchTooltip": "",
       "searchForCovers": "",
       "searchForCoversDescription": "",
@@ -2511,14 +2484,7 @@
       "coversFoundPlural": "",
       "resultsHint": "",
       "selectCover": "",
-      "bookCoverAlt": "",
-      "toast": {
-        "coverUpdatedSummary": "",
-        "ebookCoverUpdatedDetail": "",
-        "audiobookCoverUpdatedDetail": "",
-        "coverUpdateFailedSummary": "",
-        "coverUpdateFailedDetail": ""
-      }
+      "bookCoverAlt": ""
     },
     "manager": {
       "title": "",
@@ -2531,7 +2497,7 @@
       "actionsColumn": "",
       "selectSimilarTooltip": "",
       "renameSplitTooltip": "",
-      "deleteTooltip": "",
+      "deleteTooltip": "Smazat",
       "mergeSplitDialogTitle": "",
       "mergeSplitDescription": "",
       "booksCount": "",
@@ -2656,13 +2622,50 @@
       "manualReviewTooltip": "",
       "resetForm": "",
       "toast": {
-        "providerRequiredSummary": "",
+        "providerRequiredSummary": "Chyba",
         "providerRequiredDetail": ""
       },
       "inactiveProvider": ""
     },
     "fetchOptions": {
+      "title": "",
+      "libraryDescription": "",
       "startRefresh": ""
+    },
+    "reviewDialog": {
+      "title": "",
+      "description": "",
+      "progress": "",
+      "progressTooltip": "",
+      "acceptAndSave": "",
+      "finishAndClose": ""
+    },
+    "bulkUpdate": {
+      "title": "",
+      "clearWarning": "",
+      "authorsTooltip": "",
+      "genresTooltip": "",
+      "moodsTooltip": "",
+      "tagsTooltip": "",
+      "seriesTotalTooltip": "",
+      "unchangedPlaceholder": "",
+      "mergeGenres": "",
+      "mergeMoods": "",
+      "mergeTags": "",
+      "coverDescription": "",
+      "removeFile": "",
+      "selectImage": "",
+      "applyToSelected": "",
+      "toast": {
+        "updatedSummary": "",
+        "updatedDetail": "",
+        "coverUpdatedSummary": "",
+        "coverUpdatedDetail": "",
+        "coverFailedSummary": "",
+        "coverFailedDetail": "",
+        "updateFailedSummary": "",
+        "updateFailedDetail": ""
+      }
     },
     "providers": {
       "openLibrary": "",
@@ -2680,7 +2683,6 @@
   },
   "notebook": {
     "pageTitle": "",
-    "pageDescription": "",
     "searchPlaceholder": "",
     "filterAll": "",
     "filterHighlights": "",
@@ -2705,15 +2707,11 @@
   "book": {
     "browser": {
       "confirm": {
-        "deleteMessage": "",
-        "deleteHeader": "",
         "regenCoverMessage": "",
         "regenCoverHeader": "",
         "customCoverMessage": "",
         "customCoverHeader": "",
-        "resetGrimmoryMessage": "",
-        "resetKOReaderMessage": "",
-        "resetHeader": ""
+        "resetMessage": ""
       },
       "labels": {
         "allBooks": "",
@@ -2756,16 +2754,26 @@
       "restoreCover": "",
       "generateCover": "",
       "lockMetadata": "",
-      "more": "",
+      "resetProgress": "",
+      "progressSource": {
+        "grimmory": "",
+        "koreader": "",
+        "kobo": ""
+      },
       "organizeFile": "",
       "resetGrimmoryProgress": "",
       "resetKoreaderProgress": "",
+      "resetKoboProgress": "",
       "deleteEntireBook": "",
+      "confirmDelete": {
+        "bookHeader": "",
+        "bookMessage": "",
+        "booksHeader": "",
+        "booksMessage": "",
+        "fileHeader": "",
+        "fileMessage": ""
+      },
       "confirm": {
-        "deleteBookMessage": "",
-        "deleteBookHeader": "",
-        "deleteFileMessage": "",
-        "deleteFileHeader": "",
         "largeFileMessage": "",
         "largeFileHeader": "",
         "sendAnyway": ""
@@ -2799,39 +2807,37 @@
       "none": ""
     },
     "notes": {
+      "loading": "",
+      "emptyTitle": "",
+      "emptyDescription": "",
+      "updatedAt": "",
+      "createdAt": "",
+      "addNote": "",
+      "editNote": "",
+      "deleteNote": "",
+      "noteTitle": "",
+      "noteTitlePlaceholder": "",
+      "noteContent": "",
+      "noteContentPlaceholder": "",
+      "saveNote": "",
+      "updateNote": "",
       "confirm": {
         "deleteMessage": "",
         "deleteHeader": ""
       },
       "toast": {
-        "loadFailedDetail": "",
         "validationSummary": "",
-        "validationDetail": "",
-        "createSuccessDetail": "",
-        "createFailedDetail": "",
-        "updateSuccessDetail": "",
-        "updateFailedDetail": "",
-        "deleteSuccessDetail": "",
-        "deleteFailedDetail": ""
+        "validationDetail": ""
       }
     },
     "bookService": {
       "toast": {
         "someFilesNotDeletedSummary": "",
         "someFilesNotDeletedDetail": "",
-        "booksDeletedSummary": "",
-        "booksDeletedDetail": "",
-        "deleteFailedSummary": "",
-        "deleteFailedDetail": "",
         "physicalBookCreatedSummary": "",
         "physicalBookCreatedDetail": "",
         "creationFailedSummary": "",
         "creationFailedDetail": "",
-        "fileDeletedSummary": "",
-        "additionalFileDeletedDetail": "",
-        "bookFileDeletedDetail": "",
-        "fileDeleteFailedSummary": "",
-        "fileDeleteFailedDetail": "",
         "fileUploadedSummary": "",
         "fileUploadedDetail": "",
         "uploadFailedSummary": "",
@@ -2907,28 +2913,6 @@
         "deleteMessage": "",
         "deleteHeader": ""
       },
-      "toast": {
-        "loadFailedSummary": "",
-        "loadFailedDetail": "",
-        "reviewsUpdatedSummary": "",
-        "reviewsUpdatedDetail": "",
-        "fetchFailedSummary": "",
-        "fetchFailedDetail": "",
-        "allDeletedSummary": "",
-        "allDeletedDetail": "",
-        "deleteAllFailedSummary": "",
-        "deleteAllFailedDetail": "",
-        "deleteSuccessSummary": "",
-        "deleteSuccessDetail": "",
-        "deleteFailedSummary": "",
-        "deleteFailedDetail": "",
-        "lockedSummary": "",
-        "lockedDetail": "",
-        "unlockedSummary": "",
-        "unlockedDetail": "",
-        "lockFailedSummary": "",
-        "lockFailedDetail": ""
-      },
       "labels": {
         "loadingReviews": "",
         "showSpoiler": "",
@@ -2960,7 +2944,7 @@
     "addPhysicalBook": {
       "title": "",
       "description": "",
-      "closeTooltip": "",
+      "closeTooltip": "Zavřít",
       "libraryLabel": "",
       "libraryPlaceholder": "",
       "titleLabel": "",
@@ -2984,7 +2968,7 @@
       "validationLibraryRequired": "",
       "validationTitleOrIsbn": "",
       "validationReady": "",
-      "cancelButton": "",
+      "cancelButton": "Zrušit",
       "addButton": "",
       "fetchMetadataTooltip": "",
       "metadataNotFound": "",
@@ -2993,7 +2977,7 @@
     "bulkIsbnImport": {
       "title": "",
       "description": "",
-      "closeTooltip": "",
+      "closeTooltip": "Zavřít",
       "libraryLabel": "",
       "libraryPlaceholder": "",
       "tabFile": "",
@@ -3013,11 +2997,11 @@
         "alreadyExists": ""
       },
       "previewLabel": "",
-      "clearButton": "",
+      "clearButton": "Vyčistit",
       "validationLibraryRequired": "",
       "validationNoIsbns": "",
       "validationReady": "",
-      "cancelButton": "",
+      "cancelButton": "Zrušit",
       "startImportButton": "",
       "processingLabel": "",
       "lookingUp": "",
@@ -3120,29 +3104,10 @@
         "unshelved": ""
       }
     },
-    "shelfAssigner": {
-      "title": "",
-      "descriptionMulti": "",
-      "descriptionSingle": "",
-      "shelvesAvailable": "",
-      "searchPlaceholder": "",
-      "emptyTitle": "",
-      "emptyDescription": "",
-      "createShelf": "",
-      "cancelButton": "",
-      "saveChanges": "",
-      "loading": {
-        "updatingShelves": ""
-      },
-      "toast": {
-        "updateSuccessDetail": "",
-        "updateFailedDetail": ""
-      }
-    },
     "shelfCreator": {
       "title": "",
       "description": "",
-      "closeTooltip": "",
+      "closeTooltip": "Zavřít",
       "shelfNameLabel": "",
       "shelfNamePlaceholder": "",
       "shelfIconLabel": "",
@@ -3155,7 +3120,7 @@
       "makePublicLabel": "",
       "validationRequired": "",
       "validationReady": "",
-      "cancelButton": "",
+      "cancelButton": "Zrušit",
       "createButton": "",
       "toast": {
         "createSuccessDetail": "",
@@ -3171,7 +3136,7 @@
       "selectIcon": "",
       "visibilityLabel": "",
       "publicShelfLabel": "",
-      "cancelButton": "",
+      "cancelButton": "Zrušit",
       "saveChanges": "",
       "toast": {
         "updateSuccessSummary": "",
@@ -3182,11 +3147,9 @@
     },
     "lockUnlockDialog": {
       "title": "",
-      "selectedCount": "",
+      "thumbnail": "",
       "reset": "",
-      "lockAll": "",
-      "unlockAll": "",
-      "save": "",
+      "save": "Uložit",
       "saving": "",
       "locked": "",
       "unlocked": "",
@@ -3268,6 +3231,7 @@
       "noDescription": "",
       "showLess": "",
       "showMore": "",
+      "showMoreCount": "",
       "noBooksFound": "",
       "booksInSeries": "",
       "loadingSeriesDetails": "",
@@ -3312,7 +3276,7 @@
       "mergeAll": "",
       "merge": "",
       "deleteSelected": "",
-      "dismiss": "",
+      "dismiss": "Zrušit",
       "target": "",
       "sameFormatWarning": "",
       "helpText": "",
@@ -3360,7 +3324,7 @@
       "goodreadsRating": "",
       "goodreadsReviewCount": "Goodreads reviews",
       "hardcoverRating": "",
-      "hardcoverReviewCount": "Hardcover reviews",
+      "hardcoverReviewCount": "",
       "ranobedbRating": "",
       "pageCount": "",
       "publishedDate": "",
@@ -3449,7 +3413,7 @@
     "unknownAuthor": "",
     "coverAlt": "",
     "header": {
-      "backTooltip": "",
+      "backTooltip": "Zpět",
       "bookmarksTooltip": "",
       "chaptersTracksTooltip": ""
     },
@@ -3483,7 +3447,7 @@
       "title": "",
       "empty": "",
       "emptyHint": "",
-      "deleteTooltip": "",
+      "deleteTooltip": "Smazat",
       "bookmarkAt": ""
     },
     "sleepTimerMenu": {
@@ -3523,13 +3487,7 @@
       "placeholder": "",
       "noteColor": "",
       "updateNote": "",
-      "saveNote": "",
-      "colorAmber": "",
-      "colorGreen": "",
-      "colorBlue": "",
-      "colorPink": "",
-      "colorPurple": "",
-      "colorDeepOrange": ""
+      "saveNote": ""
     },
     "shortcutsHelp": {
       "title": "",
@@ -3739,7 +3697,7 @@
       "chapters": "",
       "addBookmark": "",
       "removeBookmark": "",
-      "search": "",
+      "search": "Hledat",
       "notes": "",
       "fullscreen": "",
       "exitFullscreen": "",
@@ -3755,9 +3713,9 @@
       "moreSettings": ""
     },
     "panel": {
-      "searchTitle": "",
+      "searchTitle": "Hledat",
       "notesTitle": "",
-      "searchTab": "",
+      "searchTab": "Hledat",
       "notesTab": "",
       "searchPlaceholder": "",
       "clearSearch": "",
@@ -3796,7 +3754,36 @@
       "addNote": "",
       "goToLink": "",
       "removeLink": "",
-      "deleteAnnotation": ""
+      "deleteAnnotation": "",
+      "styles": {
+        "highlight": "",
+        "underline": "",
+        "squiggly": "",
+        "strikethrough": ""
+      }
+    },
+    "themes": {
+      "default": "",
+      "gray": "",
+      "sepia": "",
+      "crimson": "",
+      "meadow": "",
+      "rosewood": "",
+      "azure": "",
+      "dawnlight": "",
+      "ember": "",
+      "aurora": "",
+      "ocean": "",
+      "mist": "",
+      "amoled": ""
+    },
+    "fonts": {
+      "default": "",
+      "serif": "",
+      "sans-serif": "",
+      "roboto": "",
+      "monospace": "",
+      "cursive": ""
     },
     "shortcutsHelp": {
       "title": "",
@@ -3808,7 +3795,7 @@
       "lastSection": "",
       "panels": "",
       "tableOfContents": "",
-      "searchShortcut": "",
+      "searchShortcut": "Hledat",
       "notesShortcut": "",
       "display": "",
       "toggleFullscreen": "",
@@ -3861,7 +3848,7 @@
       "fullscreen": "",
       "exitFullscreen": "",
       "sidebar": "",
-      "search": "",
+      "search": "Hledat",
       "searchPlaceholder": "",
       "searchNext": "",
       "searchPrevious": "",
@@ -3886,7 +3873,9 @@
       "deselectTool": "",
       "pan": "",
       "moreOptions": "",
-      "closeSearch": ""
+      "closeSearch": "",
+      "fit-page": "",
+      "fit-width": ""
     },
     "footer": {
       "firstPage": "",
@@ -3913,7 +3902,13 @@
       "annotationHint": "",
       "deleteBookmark": "",
       "deleteAnnotation": "",
-      "page": ""
+      "page": "",
+      "annotationTypes": {
+        "highlight": "",
+        "ink": "",
+        "text": "",
+        "annotation": ""
+      }
     },
     "toast": {
       "failedToLoadBook": "",
@@ -3925,13 +3920,19 @@
     },
     "docViewer": {
       "changesSavedInfo": "",
-      "dismiss": "",
+      "dismiss": "Zrušit",
       "saveDocument": "",
       "changesSaved": "",
-      "saveFailed": ""
+      "saveFailed": "",
+      "loadFailed": ""
     }
   },
   "stats": {
+    "title": "",
+    "tabs": {
+      "library": "",
+      "reading": ""
+    },
     "card": {
       "loading": "",
       "noData": "",
@@ -4296,7 +4297,7 @@
       "abandoned": "",
       "wontRead": "",
       "unread": "",
-      "next": "",
+      "next": "Další:",
       "noMatchingSearch": "",
       "pageInfo": "",
       "chartLabel": "",
@@ -4421,7 +4422,7 @@
       "public": ""
     },
     "actions": {
-      "cancel": "",
+      "cancel": "Zrušit",
       "saveFilter": "",
       "addRule": "",
       "addGroup": ""
@@ -4504,7 +4505,7 @@
       "isPhysical": "",
       "seriesStatus": "",
       "seriesGaps": "",
-      "seriesPosition": "",
+      "seriesPosition": "Series number",
       "readingProgress": "",
       "metadataPresence": ""
     },
@@ -4545,8 +4546,8 @@
       "hasNot": ""
     },
     "booleanValues": {
-      "yes": "",
-      "no": ""
+      "yes": "Ano",
+      "no": "Ne"
     },
     "seriesStatuses": {
       "reading": "",
@@ -4640,13 +4641,12 @@
       "validationErrorDetail": "",
       "successSummary": "",
       "successDetail": "",
-      "errorSummary": "",
+      "errorSummary": "Chyba",
       "errorDetailDefault": ""
     }
   },
   "seriesBrowser": {
     "pageTitle": "",
-    "browseAllSeries": "",
     "searchPlaceholder": "",
     "readNext": "",
     "booksRead": "",
@@ -4673,13 +4673,11 @@
       "nameLabel": "",
       "asinLabel": "",
       "descriptionLabel": "",
-      "saveBtn": "",
+      "saveBtn": "Uložit",
       "saving": "",
       "uploadPhotoTooltip": "",
       "lockField": "",
       "unlockField": "",
-      "lockAllBtn": "",
-      "unlockAllBtn": "",
       "searchPhotoTooltip": "",
       "searchPhotoTitle": "",
       "toast": {
@@ -4703,7 +4701,7 @@
     "photoSearch": {
       "queryLabel": "",
       "queryPlaceholder": "",
-      "searchBtn": "",
+      "searchBtn": "Hledat",
       "resetTooltip": "",
       "readyTitle": "",
       "readyHint": "",
@@ -4711,7 +4709,7 @@
       "noResults": "",
       "noResultsHint": "",
       "resultsFound": "",
-      "selectBtn": "",
+      "selectBtn": "Vybrat",
       "photoAlt": ""
     },
     "match": {
@@ -4720,7 +4718,7 @@
       "asinLabel": "",
       "asinPlaceholder": "",
       "regionLabel": "",
-      "searchBtn": "",
+      "searchBtn": "Hledat",
       "searching": "",
       "noResults": "",
       "noResultsHint": "",
@@ -4746,6 +4744,7 @@
     "sort": {
       "multiSort": "",
       "addField": "",
+      "allFieldsAdded": "",
       "apply": "",
       "moveUp": "",
       "moveDown": "",
@@ -4758,8 +4757,6 @@
     },
     "rail": {
       "searchValues": "",
-      "searchFields": "",
-      "searchAuthors": "",
       "clearSearch": "",
       "searchScope": {
         "allBooks": "",

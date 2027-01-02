@@ -5,7 +5,10 @@ import org.booklore.util.epub.EpubContentReader;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
+import org.booklore.util.koreader.cfi.CfiExpression;
+import org.booklore.util.koreader.cfi.CfiParser;
 import org.jsoup.Jsoup;
+import org.jsoup.helper.W3CDom;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.TextNode;
@@ -19,13 +22,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 @Slf4j
 @Service
 public class EpubCfiService {
+    private final CfiParser cfiParser = new CfiParser();
 
-    private static final Pattern CFI_CLEANER_PATTERN = Pattern.compile("!/4(?=/)");
     private final Cache<String, Document> documentCache;
 
     public EpubCfiService() {
@@ -36,10 +38,9 @@ public class EpubCfiService {
     }
 
     public XPointerResult convertCfiToXPointer(File epubFile, String cfi) {
-        String normalizedCfi = normalizeContentDocumentCfi(cfi);
-        int spineIndex = CfiConverter.extractSpineIndex(normalizedCfi);
+        int spineIndex = CfiConverter.extractSpineIndex(cfi);
         CfiConverter converter = createConverter(epubFile, spineIndex);
-        return converter.cfiToXPointer(normalizedCfi);
+        return converter.cfiToXPointer(cfi);
     }
 
     public XPointerResult convertCfiToXPointer(Path epubPath, String cfi) {
@@ -87,8 +88,7 @@ public class EpubCfiService {
         }
 
         try {
-            String normalizedCfi = normalizeContentDocumentCfi(cfi);
-            CfiExpression expression = CfiParser.parse(normalizedCfi);
+            CfiExpression expression = cfiParser.parse(cfi);
             int spineIndex = expression.spineIndex();
             String href = EpubContentReader.getSpineItemHref(epubFile, spineIndex);
             if (href == null || href.isBlank()) {
@@ -118,10 +118,9 @@ public class EpubCfiService {
 
     public boolean validateCfi(File epubFile, String cfi) {
         try {
-            String normalizedCfi = normalizeContentDocumentCfi(cfi);
-            int spineIndex = CfiConverter.extractSpineIndex(normalizedCfi);
+            int spineIndex = CfiConverter.extractSpineIndex(cfi);
             CfiConverter converter = createConverter(epubFile, spineIndex);
-            return converter.validateCfi(normalizedCfi);
+            return converter.validateCfi(cfi);
         } catch (Exception e) {
             log.debug("CFI validation failed: {}", e.getMessage());
             return false;
@@ -149,7 +148,7 @@ public class EpubCfiService {
 
     public CfiConverter createConverter(File epubFile, int spineIndex) {
         Document doc = getCachedDocument(epubFile, spineIndex);
-        return new CfiConverter(new JsoupDocumentNavigator(doc), spineIndex);
+        return new CfiConverter(W3CDom.convert(doc), spineIndex);
     }
 
     public CfiConverter createConverter(Path epubPath, int spineIndex) {
@@ -185,13 +184,6 @@ public class EpubCfiService {
 
     public void clearCache() {
         documentCache.invalidateAll();
-    }
-
-    private String normalizeContentDocumentCfi(String cfi) {
-        if (cfi == null) {
-            return null;
-        }
-        return CFI_CLEANER_PATTERN.matcher(cfi).replaceFirst("!");
     }
 
     private Integer resolveSourceOffset(Document document, CfiExpression expression) {

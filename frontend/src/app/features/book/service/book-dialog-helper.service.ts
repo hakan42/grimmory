@@ -2,7 +2,7 @@ import {inject, Service} from '@angular/core';
 import {DynamicDialogRef} from '@openng/optimus-ui/dynamicdialog';
 import {DialogLauncherService, DialogSize, DialogStyle} from '../../../shared/services/dialog-launcher.service';
 import {MetadataRefreshType} from '../../metadata/model/request/metadata-refresh-type.enum';
-import {Book} from '../model/book.model';
+import type {BookDetail} from '../data/book-response.models';
 import {type BookSenderSource} from '../components/book-sender/book-sender.component';
 import {type BookFileAttacherSourceBook} from '../components/book-file-attacher/book-file-attacher.component';
 
@@ -34,28 +34,6 @@ export class BookDialogHelperService {
     });
   }
 
-  async openShelfAssignerDialog(book: Book | null, bookIds: Set<number> | null): Promise<DynamicDialogRef | null> {
-    return this.dialogLauncherService.launchLazyDialog(async () => {
-      const data: { isMultiBooks: boolean; book?: Book; bookIds?: Set<number> } = {
-        isMultiBooks: false
-      };
-      if (book !== null) {
-        data.book = book;
-      } else if (bookIds !== null) {
-        data.isMultiBooks = true;
-        data.bookIds = bookIds;
-      } else {
-        return null;
-      }
-      const {ShelfAssignerComponent} = await import('../components/shelf-assigner/shelf-assigner.component');
-      return this.openDialog(ShelfAssignerComponent, {
-        showHeader: false,
-        data: data,
-        styleClass: `${DialogSize.SM} ${DialogStyle.MINIMAL}`,
-      });
-    });
-  }
-
   async openShelfCreatorDialog(): Promise<DynamicDialogRef | null> {
     return this.dialogLauncherService.launchLazyDialog(async () => {
       const {ShelfCreatorComponent} = await import('../components/shelf-creator/shelf-creator.component');
@@ -79,7 +57,7 @@ export class BookDialogHelperService {
     });
   }
 
-  async openMetadataRefreshDialog(bookIds: Set<number>): Promise<DynamicDialogRef | null> {
+  async openMetadataRefreshDialog(bookIds: Iterable<number>): Promise<DynamicDialogRef | null> {
     return this.openMetadataRefreshDialogWithContext({
       metadataRefreshType: MetadataRefreshType.BOOKS,
       bookIds: Array.from(bookIds)
@@ -127,7 +105,7 @@ export class BookDialogHelperService {
     });
   }
 
-  async openFileMoverDialog(bookIds: Set<number>): Promise<DynamicDialogRef | null> {
+  async openFileMoverDialog(bookIds: Iterable<number>): Promise<DynamicDialogRef | null> {
     return this.dialogLauncherService.launchLazyDialog(async () => {
       const {FileMoverComponent} = await import('../../../shared/components/file-mover/file-mover-component');
       return this.openDialog(FileMoverComponent, {
@@ -168,7 +146,7 @@ export class BookDialogHelperService {
     });
   }
 
-  async openAdditionalFileUploaderDialog(book: Book): Promise<DynamicDialogRef | null> {
+  async openAdditionalFileUploaderDialog(book: BookDetail): Promise<DynamicDialogRef | null> {
     return this.dialogLauncherService.launchLazyDialog(async () => {
       const {AdditionalFileUploaderComponent} = await import('../components/additional-file-uploader/additional-file-uploader.component');
       return this.openDialog(AdditionalFileUploaderComponent, {
@@ -181,7 +159,7 @@ export class BookDialogHelperService {
     });
   }
 
-  async openBookFileAttacherDialog(sourceBook: Book): Promise<DynamicDialogRef | null> {
+  async openBookFileAttacherDialog(sourceBook: BookFileAttacherSourceBook): Promise<DynamicDialogRef | null> {
     return this.dialogLauncherService.launchLazyDialog(async () => {
       const {BookFileAttacherComponent} = await import('../components/book-file-attacher/book-file-attacher.component');
       return this.openDialog(BookFileAttacherComponent, {

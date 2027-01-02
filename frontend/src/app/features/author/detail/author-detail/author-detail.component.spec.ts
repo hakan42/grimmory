@@ -1,12 +1,13 @@
 import {TestBed} from '@angular/core/testing';
 import {HttpTestingController} from '@angular/common/http/testing';
 import {TranslocoService} from '@jsverse/transloco';
+import {of} from 'rxjs';
 import {MessageService} from '@openng/optimus-ui/api';
-import {ActivatedRoute, convertToParamMap} from '@angular/router';
+import {provideRouter} from '@angular/router';
+import {RouterTestingHarness} from '@angular/router/testing';
 import {DialogService} from '@openng/optimus-ui/dynamicdialog';
 import {afterEach, beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
 
-import {CoverScalePreferenceService} from '../../../../shared/service/cover-scale-preference.service';
 import {UserService} from '../../../settings/user-management/user.service';
 import type {AuthorDetail} from '../../data/author-query.models';
 import {UrlHelperService} from '../../../../shared/service/url-helper.service';
@@ -25,12 +26,7 @@ describe('AuthorDetailComponent', () => {
   let setPageTitle: ReturnType<typeof vi.fn>;
   let translate: ReturnType<typeof vi.fn>;
   let messageService: Pick<MessageService, 'add'>;
-  let route: {
-    snapshot: {
-      paramMap: ReturnType<typeof convertToParamMap>;
-      queryParamMap: ReturnType<typeof convertToParamMap>;
-    };
-  };
+  let router: RouterTestingHarness;
 
   const baseAuthor: AuthorDetail = {
     id: 9,
@@ -43,14 +39,9 @@ describe('AuthorDetailComponent', () => {
     photoLocked: false,
   };
 
-  const setRouteState = (authorId = 9, tab?: string) => {
-    route.snapshot.paramMap = convertToParamMap({authorId: String(authorId)});
-    route.snapshot.queryParamMap = convertToParamMap(tab ? {tab} : {});
-  };
+  const openAuthor = (url: string) => router.navigateByUrl(url, AuthorDetailComponent);
 
-  const createComponent = () => TestBed.runInInjectionContext(() => new AuthorDetailComponent());
-
-  beforeEach(() => {
+  beforeEach(async () => {
     loadAuthor = vi.fn<(authorId: number) => Promise<AuthorDetail>>();
     getAuthorPhotoUrl = vi.fn((authorId: number, version: number) => `/api/authors/${authorId}/photo?t=${version}`);
     getCurrentUser = vi.fn(() => null);
@@ -59,22 +50,13 @@ describe('AuthorDetailComponent', () => {
     messageService = {
       add: vi.fn(),
     };
-    route = {
-      snapshot: {
-        paramMap: convertToParamMap({authorId: '9'}),
-        queryParamMap: convertToParamMap({}),
-      },
-    };
 
     const harness = createQueryClientHarness();
 
     TestBed.configureTestingModule({
       providers: [
         ...harness.providers,
-        {
-          provide: ActivatedRoute,
-          useValue: route,
-        },
+        provideRouter([{path: 'author/:authorId', component: AuthorDetailComponent}]),
         {
           provide: UrlHelperService,
           useValue: {
@@ -98,12 +80,6 @@ describe('AuthorDetailComponent', () => {
           useValue: messageService,
         },
         {
-          provide: CoverScalePreferenceService,
-          useValue: {
-            currentCardSize: vi.fn(() => ({width: 135, height: 220})),
-          },
-        },
-        {
           provide: UserService,
           useValue: {
             getCurrentUser,
@@ -119,6 +95,7 @@ describe('AuthorDetailComponent', () => {
           provide: TranslocoService,
           useValue: {
             translate,
+            selectTranslate: (key: string) => of(key),
           },
         },
         {
@@ -129,6 +106,8 @@ describe('AuthorDetailComponent', () => {
         },
       ],
     });
+    TestBed.overrideComponent(AuthorDetailComponent, {set: {template: '', imports: []}});
+    router = await RouterTestingHarness.create();
   });
 
   afterEach(() => {
@@ -136,29 +115,36 @@ describe('AuthorDetailComponent', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads the author from the route, honors the tab query param, and updates page title on success', async () => {
-    setRouteState(42, 'series');
-    loadAuthor.mockResolvedValue({...baseAuthor, id: 42, name: 'Grace Hopper'});
+  it('follows the author and tab in the URL when reusing the page', async () => {
+    getCurrentUser.mockReturnValue({permissions: {admin: true}});
+    loadAuthor.mockResolvedValueOnce(baseAuthor).mockResolvedValueOnce({...baseAuthor, id: 42, name: 'Grace Hopper'});
+    const component = await openAuthor('/author/9');
+    await flushQueryAsync();
+    expect(loadAuthor).toHaveBeenCalledWith(9);
+    expect(setPageTitle).toHaveBeenCalledWith('Ada Lovelace');
 
-    const component = createComponent();
-    component.ngOnInit();
+    component.onPhotoError();
+    component.isExpanded.set(true);
+    expect(await openAuthor('/author/42?tab=edit')).toBe(component);
     await flushQueryAsync();
 
     expect(loadAuthor).toHaveBeenCalledWith(42);
-    expect(component.tab).toBe('series');
-    expect(setPageTitle).toHaveBeenCalledWith('Grace Hopper');
+    expect(component.tab.active()).toBe('edit');
+    expect(setPageTitle).toHaveBeenLastCalledWith('Grace Hopper');
+    expect(component.hasPhoto()).toBe(true);
+    expect(component.isExpanded()).toBe(false);
   });
 
   it('requests the author\'s books only after the author has loaded', async () => {
     const pageUrl = `${API_CONFIG.BASE_URL}/api/v1/books/page`;
     let resolveAuthor: (author: AuthorDetail) => void = () => undefined;
-    setRouteState(42);
     loadAuthor.mockReturnValue(new Promise<AuthorDetail>(resolve => {
       resolveAuthor = resolve;
     }));
     const http = TestBed.inject(HttpTestingController);
 
-    createComponent().ngOnInit();
+    const component = await openAuthor('/author/42');
+    expect(component.photoUrl).toBe('');
     await flushQueryAsync();
 
     http.expectNone(request => request.url === pageUrl);
@@ -171,11 +157,9 @@ describe('AuthorDetailComponent', () => {
   });
 
   it('leaves the page title alone and builds no photo address when the author fails to load', async () => {
-    setRouteState(9);
     loadAuthor.mockRejectedValue(new Error('load failed'));
 
-    const component = createComponent();
-    component.ngOnInit();
+    const component = await openAuthor('/author/9');
     await flushQueryAsync();
 
     expect(component.photoUrl).toBe('');
@@ -185,9 +169,8 @@ describe('AuthorDetailComponent', () => {
   it('derives photoUrl from the loaded author and gates canEditMetadata from user permissions', async () => {
     loadAuthor.mockResolvedValue(baseAuthor);
     vi.spyOn(Date, 'now').mockReturnValue(321);
-    const component = createComponent();
+    const component = await openAuthor('/author/9');
 
-    expect(component.photoUrl).toBe('');
     expect(component.canEditMetadata).toBe(false);
 
     await flushQueryAsync();
@@ -198,24 +181,5 @@ describe('AuthorDetailComponent', () => {
 
     getCurrentUser.mockReturnValue({permissions: {admin: true, canEditMetadata: false}});
     expect(component.canEditMetadata).toBe(true);
-  });
-
-  it('detects description overflow from element dimensions only while collapsed', () => {
-    const component = createComponent();
-
-    component.updateDescriptionOverflow({
-      scrollHeight: 120,
-      clientHeight: 60,
-    });
-
-    expect(component.isOverflowing).toBe(true);
-
-    component.isExpanded = true;
-    component.updateDescriptionOverflow({
-      scrollHeight: 20,
-      clientHeight: 80,
-    });
-
-    expect(component.isOverflowing).toBe(true);
   });
 });

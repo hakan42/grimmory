@@ -4,11 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.booklore.exception.ApiError;
 import org.booklore.model.dto.BookLoreUser;
-import org.booklore.model.dto.Library;
 import org.booklore.model.entity.BookEntity;
 import org.booklore.model.entity.BookLoreUserEntity;
 import org.booklore.model.entity.UserBookProgressEntity;
-import org.booklore.repository.BookRepository;
 import org.booklore.repository.UserBookProgressRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -18,24 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class KoboRatingService {
-    private final BookRepository bookRepository;
+    private final KoboBookService koboBookService;
     private final UserBookProgressRepository userBookProgressRepository;
-
-    private boolean userHasAccess(BookLoreUser user, BookEntity book) {
-        if (user.getPermissions().isAdmin()) {
-            return true;
-        }
-
-        if (user.getAssignedLibraries() == null) {
-            return false;
-        }
-
-        Long libraryId = book.getLibrary().getId();
-
-        return user.getAssignedLibraries().stream()
-                .map(Library::getId)
-                .anyMatch(libraryId::equals);
-    }
 
     private UserBookProgressEntity getUserBookProgress(BookLoreUser user, BookEntity book) {
         return userBookProgressRepository
@@ -58,14 +40,8 @@ public class KoboRatingService {
             throw ApiError.BOOK_NOT_FOUND.createException(bookId);
         }
 
-        BookEntity book = bookRepository.findById(bookId)
+        BookEntity book = koboBookService.getBook(user, bookId)
                 .orElseThrow(() -> ApiError.BOOK_NOT_FOUND.createException(bookId));
-
-        if (!userHasAccess(user, book)) {
-            // If the user is not allowed to access the book, it doesn't exist to them.
-            log.info("User {} does not have access to rate book {}", user.getId(), bookId);
-            throw ApiError.BOOK_NOT_FOUND.createException(bookId);
-        }
 
         UserBookProgressEntity progress = getUserBookProgress(user, book);
 

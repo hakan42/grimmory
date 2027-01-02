@@ -9,10 +9,10 @@ import {
   AttachBookFilesResult,
   AttachBookFilesVariables,
   BookProgressSource,
-  DeleteAdditionalFileVariables,
   DeleteBooksResult,
   ResetBookProgressResult,
   ResetBookProgressVariables,
+  SetBookMetadataFieldLocksVariables,
   SetBookReadStatusResult,
 } from '../data/book-command.models';
 import {BookDetail, BookDetailMetadata, BookFileResponse} from '../data/book-response.models';
@@ -96,18 +96,6 @@ export const legacyBookCachePatches = {
     client: QueryClient,
     result: DeleteBooksResult,
   ): Promise<void> => removeListOnlyBooks(client, result.removedBookIds),
-  deleteAdditionalFile: (
-    client: QueryClient,
-    _result: void,
-    {bookId, fileId}: DeleteAdditionalFileVariables,
-  ): Promise<void> => patchListOnlyBooksWith(client, [{
-    bookId,
-    updater: book => ({
-      ...book,
-      alternativeFormats: book.alternativeFormats?.filter(file => file.id !== fileId),
-      supplementaryFiles: book.supplementaryFiles?.filter(file => file.id !== fileId),
-    }),
-  }]),
   resetProgress: (
     client: QueryClient,
     results: readonly ResetBookProgressResult[],
@@ -131,6 +119,20 @@ export const legacyBookCachePatches = {
       };
     },
   }))),
+  metadataFieldLocks: (
+    client: QueryClient,
+    _result: void,
+    {bookIds, fieldActions}: SetBookMetadataFieldLocksVariables,
+  ): Promise<void> => {
+    const locks: Record<string, boolean> = {};
+    for (const [field, action] of Object.entries(fieldActions)) {
+      locks[field] = action === 'LOCK';
+    }
+    return patchListOnlyBooksWith(client, bookIds.map(bookId => ({
+      bookId,
+      updater: book => book.metadata ? {...book, metadata: {...book.metadata, ...locks}} : book,
+    })));
+  },
   shelfMembership: (
     client: QueryClient,
     books: readonly BookDetail[],

@@ -11,7 +11,7 @@ import {browseFacetEntityIcon, LIBRARY_FACET, type BrowseFacetEntityLookup} from
 import {type MetadataProviderScoreFieldName} from '../../../shared/metadata/metadata-fields';
 import {AppSettingsService} from '../../../shared/service/app-settings.service';
 import {formatFileSizeKb} from '../../../shared/util/file-size';
-import {bookProgressPercentage} from '../data/book-actions';
+import {bookProgressPercentage, bookProgressText} from '../data/book-actions';
 import {
   BOOK_QUERY_FACET_KEYS,
   BOOK_QUERY_SORT_KEYS,
@@ -273,6 +273,21 @@ const FIELDS = [
     column: {key: 'applebooksReviewCount', group: 'ratings', defaultVisible: false, defaultWidth: 132},
   },
   {
+    labelKey: 'book.fields.doubanRating',
+    providerKey: 'doubanRating',
+    facet: {key: 'douban_rating', kind: 'stars', stars: 5},
+    sort: {key: 'doubanRating', group: 'more', defaultDirection: 'desc', kind: 'numeric'},
+    display: {kind: 'rating', value: book => book.metadata?.doubanRating},
+    column: {key: 'doubanRating', group: 'ratings', defaultVisible: false, defaultWidth: 124},
+  },
+  {
+    labelKey: 'book.fields.doubanReviewCount',
+    providerKey: 'doubanReviewCount',
+    sort: {key: 'doubanReviewCount', group: 'more', defaultDirection: 'desc', kind: 'numeric'},
+    display: {kind: 'number', value: book => book.metadata?.doubanReviewCount},
+    column: {key: 'doubanReviewCount', group: 'ratings', defaultVisible: false, defaultWidth: 132},
+  },
+  {
     labelKey: 'book.fields.pageCount',
     facet: {key: 'page_count', kind: 'range', valueLabel: value => rangeTokenLabel(value)},
     sort: {key: 'pageCount', group: 'more', defaultDirection: 'desc', kind: 'numeric'},
@@ -309,10 +324,7 @@ const FIELDS = [
   {
     labelKey: 'book.fields.readingProgress',
     sort: {key: 'readingProgress', group: 'common', defaultDirection: 'desc', kind: 'numeric'},
-    display: {kind: 'text', value: book => {
-      const percentage = bookProgressPercentage(book);
-      return percentage == null ? undefined : `${Math.round(percentage)}%`;
-    }},
+    display: {kind: 'text', value: book => bookProgressText(bookProgressPercentage(book))},
   },
   {
     labelKey: 'book.fields.fileName',
@@ -422,6 +434,8 @@ const COLUMN_ORDER = [
   'audibleReviewCount',
   'applebooksRating',
   'applebooksReviewCount',
+  'doubanRating',
+  'doubanReviewCount',
 ] as const satisfies readonly BookColumnKey[];
 
 export const COLUMN_GROUP_ORDER = ['reading', 'publishing', 'file', 'categorization', 'ratings'] as const;
