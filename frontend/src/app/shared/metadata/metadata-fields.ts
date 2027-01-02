@@ -206,6 +206,7 @@ export const METADATA_PROVIDER_URL_FIELDS = [
   {name: 'comicvineUrl', kind: 'string', provider: 'Comicvine', providerRole: 'url'},
   {name: 'doubanUrl', kind: 'string', provider: 'Douban', providerRole: 'url'},
   {name: 'lubimyczytacUrl', kind: 'string', provider: 'Lubimyczytac', providerRole: 'url'},
+  {name: 'perrypediaUrl', kind: 'string', provider: 'Perrypedia', providerRole: 'url'},
   {name: 'ranobedbUrl', kind: 'string', provider: 'Ranobedb', providerRole: 'url'},
   {name: 'audibleUrl', kind: 'string', provider: 'Audible', providerRole: 'url'},
   {name: 'applebooksUrl', kind: 'string', provider: 'AppleBooks', providerRole: 'url'},

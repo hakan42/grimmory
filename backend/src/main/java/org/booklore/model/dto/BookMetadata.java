@@ -46,6 +46,7 @@ public class BookMetadata {
     private String comicvineUrl;
     private String goodreadsId;
     private String perrypediaId;
+    private String perrypediaUrl;
     private Double goodreadsRating;
     private Integer goodreadsReviewCount;
     private String goodreadsUrl;

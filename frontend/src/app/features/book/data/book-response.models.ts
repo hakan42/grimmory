@@ -229,6 +229,7 @@ export interface BookDetailMetadata extends BookMetadataFields {
   comicvineId?: string;
   comicvineUrl?: string;
   perrypediaId?: string;
+  perrypediaUrl?: string;
   hardcoverId?: string;
   hardcoverBookId?: string;
   hardcoverUrl?: string;

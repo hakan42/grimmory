@@ -157,12 +157,34 @@ public class PerrypediaParser implements BookParser, DetailedMetadataProvider {
 
     @Override
     public List<BookMetadata> fetchMetadata(Book book, FetchMetadataRequest fetchMetadataRequest) {
-        BookMetadata metadata = fetchTopMetadata(book, fetchMetadataRequest);
+        BookMetadata metadata = fetchByQuery(book, fetchMetadataRequest);
         return metadata != null ? List.of(metadata) : Collections.emptyList();
     }
 
+    /**
+     * Automatic fetches (bookdrop, refresh) trust a Perrypedia ID already stored on the book over
+     * whatever the title text says; the manual search in {@link #fetchMetadata} still follows the
+     * text the user typed.
+     */
     @Override
     public BookMetadata fetchTopMetadata(Book book, FetchMetadataRequest fetchMetadataRequest) {
+        String storedId = book != null && book.getMetadata() != null ? book.getMetadata().getPerrypediaId() : null;
+        if (storedId != null && !storedId.isBlank()) {
+            SourceId sourceId = extractSourceId(storedId);
+            if (sourceId != null) {
+                BookMetadata metadata = fetchBySourceId(sourceId);
+                if (metadata != null) {
+                    return metadata;
+                }
+                log.info("Perrypedia: no article found for stored id '{}', falling back to the title.", storedId);
+            } else {
+                log.warn("Perrypedia: stored id '{}' is not a recognized source id, falling back to the title.", storedId);
+            }
+        }
+        return fetchByQuery(book, fetchMetadataRequest);
+    }
+
+    private BookMetadata fetchByQuery(Book book, FetchMetadataRequest fetchMetadataRequest) {
         String searchText = resolveSearchText(book, fetchMetadataRequest);
         if (searchText == null) {
             log.warn("Perrypedia: no valid search term provided for metadata fetch.");
@@ -366,6 +388,7 @@ public class PerrypediaParser implements BookParser, DetailedMetadataProvider {
         return BookMetadata.builder()
                 .provider(MetadataProvider.Perrypedia)
                 .perrypediaId(perrypediaId)
+                .perrypediaUrl(perrypediaId != null ? buildExternalUrl(perrypediaId) : null)
                 .externalUrl(perrypediaId != null ? buildExternalUrl(perrypediaId) : null)
                 .title(title)
                 .subtitle(fields.get("Untertitel"))

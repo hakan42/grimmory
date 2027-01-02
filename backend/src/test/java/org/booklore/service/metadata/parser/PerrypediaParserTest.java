@@ -489,6 +489,67 @@ class PerrypediaParserTest {
     }
 
     @Test
+    void fetchTopMetadata_StoredId_WinsOverBareTitle() throws Exception {
+        setUp();
+        mockArticle("Quelle:PR3000", "Mythos Erde (Roman)", readFixture("mythos_erde"), zyklusHtml("Mythos"));
+
+        Book book = Book.builder().metadata(BookMetadata.builder().perrypediaId("PR3000").build()).build();
+        FetchMetadataRequest request = FetchMetadataRequest.builder().title("Das GESETZ").build();
+
+        BookMetadata metadata = parser.fetchTopMetadata(book, request);
+
+        assertThat(metadata).isNotNull();
+        assertThat(metadata.getPerrypediaId()).isEqualTo("PR3000");
+        assertThat(metadata.getTitle()).isEqualTo("Mythos Erde");
+        assertThat(metadata.getPerrypediaUrl()).isEqualTo("https://www.perrypedia.de/wiki/Quelle:PR3000");
+    }
+
+    @Test
+    void fetchTopMetadata_StoredIdWithoutArticle_FallsBackToTitle() throws Exception {
+        setUp();
+        mockRaw("Quelle:PR9999", 404, "File not found.");
+        mockResponse("list=search", 200, buildSearchResponse("Wenn Sterne bluten"));
+        mockArticle(null, "Wenn Sterne bluten", readFixture("wenn_sterne_bluten"), zyklusHtml("Artefakte"));
+
+        Book book = Book.builder().metadata(BookMetadata.builder().perrypediaId("PR9999").build()).build();
+        FetchMetadataRequest request = FetchMetadataRequest.builder().title("Wenn Sterne bluten").build();
+
+        BookMetadata metadata = parser.fetchTopMetadata(book, request);
+
+        assertThat(metadata).isNotNull();
+        assertThat(metadata.getPerrypediaId()).isEqualTo("PRN389");
+    }
+
+    @Test
+    void fetchTopMetadata_UnrecognizedStoredId_FallsBackToTitle() throws Exception {
+        setUp();
+        mockResponse("list=search", 200, buildSearchResponse("Wenn Sterne bluten"));
+        mockArticle(null, "Wenn Sterne bluten", readFixture("wenn_sterne_bluten"), zyklusHtml("Artefakte"));
+
+        Book book = Book.builder().metadata(BookMetadata.builder().perrypediaId("not an id").build()).build();
+        FetchMetadataRequest request = FetchMetadataRequest.builder().title("Wenn Sterne bluten").build();
+
+        assertThat(parser.fetchTopMetadata(book, request)).isNotNull();
+    }
+
+    @Test
+    void fetchMetadata_ManualSearch_IgnoresStoredId() throws Exception {
+        setUp();
+        mockRaw("Quelle:PR3000", 200, "#WEITERLEITUNG [[Mythos Erde (Roman)]]");
+        mockRaw("Mythos Erde (Roman)", 200, readFixture("mythos_erde"));
+        mockWikiPage("Mythos Erde (Roman)", 200, zyklusHtml("Mythos"));
+        mockResponse("list=search", 200, buildSearchResponse("Wenn Sterne bluten"));
+        mockArticle(null, "Wenn Sterne bluten", readFixture("wenn_sterne_bluten"), zyklusHtml("Artefakte"));
+
+        Book book = Book.builder().metadata(BookMetadata.builder().perrypediaId("PR3000").build()).build();
+        FetchMetadataRequest request = FetchMetadataRequest.builder().title("Wenn Sterne bluten").build();
+
+        assertThat(parser.fetchMetadata(book, request))
+                .singleElement()
+                .satisfies(m -> assertThat(m.getPerrypediaId()).isEqualTo("PRN389"));
+    }
+
+    @Test
     void extractZyklus_MissingRow_ReturnsNullSeriesName() throws Exception {
         setUp();
         String htmlWithoutZyklus = "<div class=\"mw-parser-output\"><table><tr><td>Serie:</td><td>Perry Rhodan</td></tr></table></div>";

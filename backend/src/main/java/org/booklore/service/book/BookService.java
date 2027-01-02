@@ -64,6 +64,7 @@ public class BookService {
             Map.entry(MetadataProvider.Hardcover, BookMetadata::setHardcoverUrl),
             Map.entry(MetadataProvider.Lubimyczytac, BookMetadata::setLubimyczytacUrl),
             Map.entry(MetadataProvider.OpenLibrary, BookMetadata::setOpenlibraryUrl),
+            Map.entry(MetadataProvider.Perrypedia, BookMetadata::setPerrypediaUrl),
             Map.entry(MetadataProvider.Ranobedb, BookMetadata::setRanobedbUrl)
     );
 

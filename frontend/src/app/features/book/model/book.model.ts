@@ -173,6 +173,7 @@ export interface BookMetadata {
   comicvineId?: string;
   comicvineUrl?: string | null;
   perrypediaId?: string;
+  perrypediaUrl?: string | null;
   hardcoverId?: string;
   hardcoverBookId?: string | null;
   doubanId?: string;
